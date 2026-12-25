@@ -725,7 +725,7 @@ Potential future improvements include:
 | Requirement | Link |
 |---|---|
 | GitHub Repository | This repository |
-| Final Video Demonstration | To be added |
+| Final Video Demonstration | (https://drive.google.com/file/d/15ExMcv_2lxSa4cP281dGbcE-kQz6HXDi/view?usp=sharing) |
 | Android APK Build | [Download SilkMart APK](https://expo.dev/accounts/aj_bayarcal20/projects/mobile/builds/7a9dbd87-a521-4abd-8a42-183af77ccdd0) |
 
 ## Acknowledgment
