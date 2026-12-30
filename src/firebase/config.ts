@@ -1,14 +1,29 @@
+// =====================================
+// SILKMART FIREBASE CONFIGURATION
+// =====================================
 
 import { Platform } from "react-native";
+
+// Firebase application initialization.
 import { getApp, getApps, initializeApp } from "firebase/app";
+
+// Firebase authentication and session persistence.
 import {
   getAuth,
   initializeAuth,
   // @ts-ignore React Native export is missing from browser TypeScript declarations.
   getReactNativePersistence,
 } from "firebase/auth";
+
+// Cloud Firestore database.
 import { getFirestore } from "firebase/firestore";
+
+// Local authentication session storage.
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
+// =====================================
+// FIREBASE PROJECT CONFIGURATION
+// =====================================
 
 const firebaseConfig = {
   apiKey: "AIzaSyCRlBuFOwgj7mueuZAs_OgRJg1As_b-9_A",
@@ -20,20 +35,32 @@ const firebaseConfig = {
   measurementId: "G-QLPBKQTTJN",
 };
 
+// =====================================
+// FIREBASE APPLICATION INITIALIZATION
+// =====================================
+
+// Reuse the existing Firebase application when available.
 export const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
+// =====================================
+// AUTHENTICATION SETUP
+// =====================================
+
 function setupAuth() {
+  // Use standard Firebase authentication on web.
   if (Platform.OS === "web") {
     return getAuth(app);
   }
 
   try {
+    // Maintain authentication sessions on mobile devices.
     return initializeAuth(app, {
       persistence: getReactNativePersistence(AsyncStorage),
     });
   } catch (error: unknown) {
+    // Reuse authentication if it has already been initialized.
     if (
       typeof error === "object" &&
       error !== null &&
@@ -47,6 +74,14 @@ function setupAuth() {
   }
 }
 
+// =====================================
+// AUTHENTICATION INSTANCE
+// =====================================
+
 export const auth = setupAuth();
+
+// =====================================
+// CLOUD FIRESTORE DATABASE INSTANCE
+// =====================================
 
 export const db = getFirestore(app);

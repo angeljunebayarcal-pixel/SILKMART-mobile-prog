@@ -1,12 +1,16 @@
+// SILKMART - LOGIN AND ACCOUNT AUTHENTICATION
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
+// Branding, icons, and Expo Router navigation.
 import Svg, { Circle, Path } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+// Firebase authentication and Firestore profile lookup.
 import { sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../firebase/config";
 
+// Shared icon type and screen theme.
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 const GREEN = "#235F45";
@@ -15,10 +19,12 @@ const MUTED = "#627C6E";
 const CREAM = "#F6F8F0";
 const BORDER = "#C9D8CC";
 
+// Login screen illustration.
 const SILKWORM_IMAGE =
   "https://mp3tourl.com/images/1792036648578-cce5b0f3-87c3-4557-ab11-f9a03e08a192.png";
 
 
+// Reusable SilkMart brand logo.
 function SilkMartLogo({ small = false }: { small?: boolean }) {
   const size = small ? 40 : 48;
 
@@ -88,6 +94,7 @@ function SilkMartLogo({ small = false }: { small?: boolean }) {
 }
 
 
+// Animated text component.
 function FadeText({
   children,
   style,
@@ -129,6 +136,7 @@ function FadeText({
 }
 
 
+// Animated container component.
 function FadeView({
   children,
   delay = 0,
@@ -169,6 +177,7 @@ function FadeView({
 }
 
 
+// Primary action button.
 function MainButton({
   label,
   onPress,
@@ -195,6 +204,7 @@ function MainButton({
 }
 
 
+// Secondary navigation button.
 function OutlineButton({
   label,
   onPress,
@@ -232,6 +242,7 @@ function OutlineButton({
 }
 
 
+// Reusable form input with optional password visibility.
 function FormInput({
   label,
   placeholder,
@@ -301,8 +312,10 @@ function FormInput({
 }
 
 
+// MAIN LOGIN SCREEN
 export default function LoginScreen() {
   const router = useRouter();
+  // Login credentials, feedback, and password reset state.
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginNotice, setLoginNotice] = useState<{
@@ -319,6 +332,7 @@ export default function LoginScreen() {
   const [noticeClosing, setNoticeClosing] = useState(false);
   const [successDestination, setSuccessDestination] = useState<"customer" | "admin">("customer");
 
+  // Dismiss the login notice and navigate after successful sign-in.
   function closeLoginNotice() {
     if (!loginNotice || noticeClosing) return;
 
@@ -336,6 +350,7 @@ export default function LoginScreen() {
     }, 300);
   }
 
+  // Open the password reset form using the entered email.
   function openPasswordReset() {
     setResetEmail(email.trim());
     setResetError("");
@@ -343,12 +358,14 @@ export default function LoginScreen() {
     setResetVisible(true);
   }
 
+  // Close the password reset form when no request is in progress.
   function closePasswordReset() {
     if (resetSending) return;
     setResetVisible(false);
     setResetError("");
   }
 
+  // Validate the email and request a Firebase password reset.
   async function sendResetLink() {
     if (resetSending) return;
     const address = resetEmail.trim().toLowerCase();
@@ -380,6 +397,7 @@ export default function LoginScreen() {
     }
   }
 
+  // Authenticate the account and determine its permitted destination.
   async function signIn() {
     if (signingIn) return;
 
@@ -471,8 +489,7 @@ export default function LoginScreen() {
       setSigningIn(false);
     }
   }
-
-
+    // LOGIN SCREEN INTERFACE
   return (
     <KeyboardAvoidingView
       style={styles.screen}
@@ -727,8 +744,9 @@ export default function LoginScreen() {
     </KeyboardAvoidingView>
   );
 }
-
+// SCREEN STYLES
 const styles = StyleSheet.create({
+  // Password reset link and form.
   forgotPasswordRow: {
     alignItems: "flex-end",
     marginTop: -7,
@@ -758,6 +776,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontSize: 13,
   },
+  // Login and reset feedback modals.
   noticeBackdrop: {
     flex: 1,
     backgroundColor: "rgba(10, 25, 17, 0.54)",
@@ -815,6 +834,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#FFFFFF",
   },
+  // Main screen layout and scrolling.
   screen: {
     flex: 1,
     backgroundColor: CREAM,
@@ -831,6 +851,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     backgroundColor: CREAM,
   },
+  // SilkMart branding.
   brandRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -863,6 +884,7 @@ const styles = StyleSheet.create({
     letterSpacing: 2.3,
     marginBottom: 12,
   },
+  // Primary button.
   primaryButton: {
     backgroundColor: GREEN,
     minHeight: 54,
@@ -878,6 +900,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 15,
   },
+  // Back navigation and login illustration.
   topActions: {
     height: 30,
     marginBottom: 18,
@@ -922,6 +945,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginBottom: 24,
   },
+  // Login form input fields.
   field: {
     marginBottom: 17,
   },
@@ -954,6 +978,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingLeft: 10,
   },
+  // Secondary navigation buttons and divider.
   orContainer: {
     flexDirection: "row",
     alignItems: "center",
