@@ -4,10 +4,48 @@
 ## Silkworm Order, Delivery, and Inventory Management System for Barangay Imelda, Villanueva, Misamis Oriental
 
 **IT313 – Mobile Programming**  
-**Final Mobile App Project**  
+**Final Mobile App Project**
+
 University of Science and Technology of Southern Philippines  
 Villanueva Campus  
 BSIT 3D | School Year 2026–2027
+
+---
+
+## Table of Contents
+
+- [Project Information](#project-information)
+- [Project Description](#project-description)
+- [Background and Problem Statement](#background-and-problem-statement)
+- [Project Objectives](#project-objectives)
+- [Core Functionalities](#core-functionalities)
+- [User Roles and Features](#user-roles-and-features)
+- [Target Users and Stakeholders](#target-users-and-stakeholders)
+- [Scope and Limitations](#scope-and-limitations)
+- [Technology Stack](#technology-stack)
+- [System Architecture](#system-architecture)
+- [Project Structure](#project-structure)
+- [State Management](#state-management)
+- [Backend Integration](#backend-integration)
+- [Device API Integration](#device-api-integration)
+- [Form Validation and Error Handling](#form-validation-and-error-handling)
+- [Data Privacy and Security](#data-privacy-and-security)
+- [Installation and Setup](#installation-and-setup)
+- [Application Screenshots](#application-screenshots)
+- [Demo Accounts](#demo-accounts)
+- [Testing and Quality Assurance](#testing-and-quality-assurance)
+- [Performance Optimization](#performance-optimization)
+- [Application Build](#application-build)
+- [Android APK Download](#android-apk-download)
+- [Development Decisions](#development-decisions)
+- [Final Project Video Demonstration](#final-project-video-demonstration)
+- [Functionality Log](#functionality-log)
+- [Development Team](#development-team)
+- [Team Roles and Assigned Responsibilities](#team-roles-and-assigned-responsibilities)
+- [Team Collaboration](#team-collaboration)
+- [Future Improvements](#future-improvements)
+- [Final Project Submission Links](#final-project-submission-links)
+- [Acknowledgment](#acknowledgment)
 
 ---
 
@@ -43,7 +81,11 @@ The Philippine Textile Research Institute (PTRI) conducts activities related to 
 
 Customers from Bukidnon, Cagayan de Oro, Claveria, Gingoog, and other service areas require an accessible platform for placing silkworm orders and coordinating deliveries.
 
-Based on the preliminary interviews conducted by the development team, the existing process involves collecting silkworm orders through Facebook Messenger group chats, manually coordinating delivery schedules, and maintaining separate inventory records.
+Based on the preliminary interviews conducted by the development team, the existing process involves:
+
+- Collecting silkworm orders through Facebook Messenger group chats.
+- Manually coordinating delivery schedules.
+- Maintaining separate inventory records.
 
 These processes make customer requests difficult to organize and monitor.
 
@@ -58,10 +100,10 @@ To design and develop a Silkworm Order, Delivery, and Inventory Management Syste
 ### Specific Objectives
 
 1. Develop an online ordering module that allows customers to browse available silkworms, submit orders, and monitor order statuses.
-
 2. Develop a delivery scheduling module that allows customers to request preferred delivery dates and authorized personnel to confirm and manage delivery schedules.
-
 3. Develop a centralized inventory monitoring module that allows administrators and approved employees to manage silkworm stocks, cocoons, and silk-related products.
+
+---
 
 ## Core Functionalities
 
@@ -83,7 +125,7 @@ To design and develop a Silkworm Order, Delivery, and Inventory Management Syste
 - Update delivery statuses.
 - Notify customers regarding delivery progress.
 
-All preferred delivery dates are subject to confirmation by authorized PTRI personnel.
+**Note:** All preferred delivery dates are subject to confirmation by authorized PTRI personnel.
 
 ### 3. Centralized Inventory Monitoring
 
@@ -93,41 +135,60 @@ All preferred delivery dates are subject to confirmation by authorized PTRI pers
 - Update inventory quantities and information.
 - Maintain centralized inventory records.
 
-Cocoons, textiles, fabrics, and threads are included for internal inventory monitoring only.
+**Note:** Cocoons, textiles, fabrics, and threads are included for internal inventory monitoring only.
 
 ## User Roles and Features
 
 ### Customer / Farmer
 
-- Account registration
-- Email and password authentication
-- Customer dashboard
-- Browse available silkworms
-- View product information
-- Shopping bag management
-- Submit silkworm orders
-- Request preferred delivery dates
-- View order history
-- Monitor order status
-- Receive notifications
-- Order-related communication
-- View and update profile information
-- Logout
+#### Account Management
+
+- Account registration.
+- Email and password authentication.
+- View and update profile information.
+- Logout.
+
+#### Shopping and Ordering
+
+- Access the customer dashboard.
+- Browse available silkworms.
+- View product information.
+- Manage the shopping bag.
+- Submit silkworm orders.
+- Request preferred delivery dates.
+
+#### Order Monitoring and Communication
+
+- View order history.
+- Monitor order status.
+- Receive notifications.
+- Participate in order-related communication.
 
 ### Administrator
 
-- Secure account authentication
-- Administrative dashboard
-- Manage silkworm product listings
-- Manage inventory records
-- Review customer orders
-- Confirm and update order statuses
-- Manage delivery schedules
-- Approve or reject employee applications
-- View notifications
-- Communicate with customers regarding orders
-- Manage profile information
-- Logout
+#### Account Management
+
+- Secure account authentication.
+- Access the administrative dashboard.
+- Manage profile information.
+- Logout.
+
+#### Product and Inventory Management
+
+- Manage silkworm product listings.
+- Manage inventory records.
+
+#### Order and Delivery Management
+
+- Review customer orders.
+- Confirm and update order statuses.
+- Manage delivery schedules.
+- Communicate with customers regarding orders.
+
+#### Employee Management and Notifications
+
+- Approve or reject employee applications.
+- View notifications.
 
 ### Approved Employee / Staff
 
@@ -135,17 +196,17 @@ Approved employees share the same administrative dashboard and administrative pe
 
 Their functionalities include:
 
-- Access the administrative dashboard
-- Manage silkworm products
-- Monitor and update inventory
-- Process customer orders
-- Manage delivery schedules
-- Review employee applications
-- Approve or reject employee registrations
-- View notifications
-- Manage order-related communication
-- Manage profile information
-- Logout
+- Access the administrative dashboard.
+- Manage silkworm products.
+- Monitor and update inventory.
+- Process customer orders.
+- Manage delivery schedules.
+- Review employee applications.
+- Approve or reject employee registrations.
+- View notifications.
+- Manage order-related communication.
+- Manage profile information.
+- Logout.
 
 ### Newly Registered Employee
 
@@ -164,7 +225,44 @@ Their functionalities include:
 | Newly Registered Employees | Personnel applying for employee account access. |
 | Beneficiaries | PTRI, silkworm farmers, customers, and personnel within its service areas. |
 
+## Scope and Limitations
+
+### Scope
+
+SilkMart covers the following:
+
+- Android mobile application for customers, administrators, and approved employees.
+- Online silkworm browsing and ordering.
+- Preferred delivery date requests subject to confirmation.
+- Centralized inventory monitoring for silkworms, cocoons, and silk-related products.
+- Shared administrative dashboard.
+- Employee registration and identification document verification.
+- Employee account approval and rejection.
+- Product management.
+- Order status updates.
+- Notifications.
+- Profile management.
+- Order-related communication.
+
+### Limitations
+
+- Ordering and delivery are limited to silkworms.
+- Cocoons, textiles, fabrics, and threads are included for internal inventory monitoring only.
+- Product pricing and delivery fees are not included.
+- Cash on Delivery and online payment transactions are not included.
+- Real-time GPS tracking is not included.
+- Courier integrations and automated delivery routing are not included.
+- Automated sensor-based cocoon measurements are not included.
+- Real-time biological monitoring is not included.
+- Inventory information is manually recorded and managed by authorized personnel.
+- The application requires an internet connection.
+- Preferred delivery dates are subject to confirmation by authorized PTRI personnel.
+
+---
+
 ## Technology Stack
+
+### Frontend Development
 
 | Technology | Purpose |
 |---|---|
@@ -174,16 +272,31 @@ Their functionalities include:
 | Expo Router | File-based screen navigation |
 | React Native StyleSheet | User interface styling |
 | React Hooks | Application state and reusable logic |
+
+### Backend and Database
+
+| Technology | Purpose |
+|---|---|
 | Firebase SDK | Backend service integration |
 | Firebase Authentication | Email and password authentication |
 | Cloud Firestore | Centralized database and data synchronization |
-| Expo Image Picker | Device image and document selection |
+
+### Design and Device Integration
+
+| Technology | Purpose |
+|---|---|
 | Figma | User interface and user experience design |
-| Expo Go | Mobile development and testing |
-| EAS Build | Android APK generation |
+| Expo Image Picker | Device image and document selection |
+
+### Development and Deployment Tools
+
+| Technology | Purpose |
+|---|---|
+| Visual Studio Code | Source code development |
 | Git | Source code version control |
 | GitHub | Repository management and collaboration |
-| Visual Studio Code | Source code development |
+| Expo Go | Mobile development and testing |
+| EAS Build | Android APK generation |
 
 ## System Architecture
 
@@ -194,6 +307,7 @@ Firebase Authentication manages account authentication, while Cloud Firestore st
 ```mermaid
 flowchart TD
     A[SilkMart Mobile Application] --> B[Firebase Authentication]
+
     B --> C[Customer Interface]
     B --> D[Administrator and Approved Employee Interface]
     B --> E[Pending Employee Account]
@@ -254,7 +368,182 @@ SILKMART-mobile-prog/
 └── README.md
 ```
 
-The screenshots and development decision documentation are included as part of the final project documentation requirements.
+The screenshots and development decision documentation are part of the final project documentation requirements.
+
+## State Management
+
+SilkMart uses React hooks and reusable application logic to manage application state and user interactions.
+
+State management supports the coordination of:
+
+- Customer orders.
+- Shopping bag information.
+- Inventory records.
+- Notifications.
+- Delivery information.
+
+Firebase provides centralized backend data storage and synchronization between supported customer and administrative operations.
+
+## Backend Integration
+
+SilkMart connects to Firebase through the Firebase SDK.
+
+### Firebase Authentication
+
+Firebase Authentication supports:
+
+- Customer registration.
+- Employee registration.
+- Email and password authentication.
+- User account management.
+- Authentication for administrative access.
+
+### Cloud Firestore
+
+Cloud Firestore provides centralized storage for:
+
+- User account information.
+- Silkworm product listings.
+- Customer orders.
+- Delivery schedules.
+- Inventory records.
+- Employee applications.
+- Notification records.
+- Order-related communication.
+
+The customer and administrative interfaces connect to the same backend to support centralized data management.
+
+## Device API Integration
+
+SilkMart uses device image selection for supported application operations.
+
+These include:
+
+- Employee identification document selection.
+- Product image selection.
+
+The application uses Expo Image Picker to access supported device media.
+
+The final project demonstration includes device functionality and permission handling, including allowed and denied access where applicable.
+
+## Form Validation and Error Handling
+
+The application is designed to validate user inputs and handle invalid operations.
+
+Relevant validation and error-handling scenarios include:
+
+### Authentication and Registration
+
+- Required registration information.
+- Invalid email addresses.
+- Incorrect login credentials.
+- Missing employee verification information.
+
+### Order Validation
+
+- Incomplete order information.
+- Invalid order quantities.
+
+### Application States and Device Permissions
+
+- Network connection errors.
+- Empty data records.
+- Loading states.
+- Device permission handling.
+
+## Data Privacy and Security
+
+SilkMart handles necessary user information, including names, email addresses, contact numbers, delivery addresses, order information, and employee identification documents.
+
+The system is designed with the following security considerations:
+
+- Firebase Authentication for user account access.
+- Role-based access to customer and administrative functionalities.
+- Employee verification and approval before administrative access.
+- Cloud Firestore Security Rules to restrict unauthorized access.
+- Customer access limited to their own protected records.
+- Protection of private account credentials and sensitive information.
+
+The project aims to follow the principles of the Data Privacy Act of 2012 (Republic Act No. 10173).
+
+---
+
+## Installation and Setup
+
+### Prerequisites
+
+Before running the project, make sure the following are available:
+
+- Node.js compatible with the project's Expo SDK.
+- npm.
+- Git.
+- Visual Studio Code.
+- Expo Go or a compatible development build.
+- Android smartphone or emulator.
+- Firebase project configuration.
+- Internet connection.
+
+### Step 1: Obtain the Source Code
+
+Clone the GitHub repository:
+
+```bash
+git clone https://github.com/angeljunebayarcal-pixel/SILKMART-mobile-prog.git
+```
+
+Alternatively, download the project as a ZIP file and extract its contents.
+
+Open the project folder using Visual Studio Code.
+
+### Step 2: Install Dependencies
+
+Open the terminal inside the application directory and run:
+
+```bash
+npm install
+```
+
+### Step 3: Configure Firebase
+
+Configure the application to connect to the appropriate Firebase project.
+
+The Firebase configuration is located in:
+
+```text
+src/firebase/config.ts
+```
+
+Enable the required Firebase services:
+
+- Firebase Authentication.
+- Email and password authentication.
+- Cloud Firestore.
+
+Configure appropriate Firestore Security Rules to restrict unauthorized access.
+
+**Security Reminder:** Do not publish private credentials, service account keys, passwords, or access tokens in the repository.
+
+### Step 4: Start the Application
+
+Run the following command:
+
+```bash
+npx expo start
+```
+
+Scan the QR code using a compatible Expo Go application or launch the application using an Android emulator or development build.
+
+To restart the development server and clear its cache:
+
+```bash
+npx expo start --clear
+```
+
+### Step 5: Run on Android
+
+```bash
+npm run android
+```
 
 ## Application Screenshots
 
@@ -288,76 +577,141 @@ The screenshots and development decision documentation are included as part of t
 |---|---|
 | ![Notifications](screenshots/admin-notifications.png) | ![Profile](screenshots/admin-profile.png) |
 
-## Installation and Setup
+## Demo Accounts
 
-### Prerequisites
+The application supports customer, administrator, and approved employee accounts.
 
-Before running the project, make sure the following are installed:
+| User Role | Demo Account |
+|---|---|
+| Customer | Provided separately to the instructor |
+| Administrator | Provided separately to the instructor |
+| Approved Employee | Provided separately to the instructor |
+| Pending Employee | Created during the registration demonstration |
 
-- Node.js compatible with the project's Expo SDK
-- npm
-- Git
-- Visual Studio Code
-- Expo Go or a compatible development build
-- Android smartphone or emulator
-- Firebase project configuration
-- Internet connection
+Private account credentials are not published in the public repository.
 
-### Step 1: Obtain the Source Code
+---
 
-Clone the GitHub repository or download the project as a ZIP file.
+## Testing and Quality Assurance
 
-Extract the downloaded file and open the project folder using Visual Studio Code.
+The following test scenarios are used as a guide for evaluating application functionality.
 
-### Step 2: Install Dependencies
+### Authentication Testing
 
-Open the terminal inside the project directory and run:
+| Test Case | Expected Result |
+|---|---|
+| Valid customer registration | Customer account is created successfully. |
+| Invalid registration | Validation message is displayed. |
+| Valid login | User accesses the appropriate dashboard. |
+| Invalid login | Authentication error is displayed. |
+
+### Customer Functionality Testing
+
+| Test Case | Expected Result |
+|---|---|
+| Product browsing | Available silkworm listings are displayed. |
+| Shopping bag management | Selected products and quantities are updated. |
+| Order submission | Customer order is recorded. |
+| Preferred delivery date | Customer delivery request is recorded. |
+
+### Administrative Functionality Testing
+
+| Test Case | Expected Result |
+|---|---|
+| Order confirmation | Customer order status is updated. |
+| Delivery management | Delivery information is updated. |
+| Inventory management | Inventory records reflect authorized changes. |
+
+### Employee Management Testing
+
+| Test Case | Expected Result |
+|---|---|
+| Employee registration | Employee application is submitted for approval. |
+| Employee approval | Approved employee gains administrative access. |
+| Employee rejection | Rejected employee cannot access administrative functions. |
+
+### System and Device Testing
+
+| Test Case | Expected Result |
+|---|---|
+| Notifications | Relevant system updates are displayed. |
+| Image selection | Supported image selection works correctly. |
+| Network error | Application handles connection failure appropriately. |
+| Data persistence | Saved backend information remains available. |
+| APK installation | Application installs and launches successfully. |
+
+### TypeScript Type Checking
+
+Run the following command to check TypeScript errors:
 
 ```bash
-npm install
+npx tsc --noEmit
 ```
 
-### Step 3: Configure Firebase
+### Code Linting
 
-Configure the application to connect to the appropriate Firebase project.
-
-The Firebase configuration is located in:
-
-```text
-src/firebase/config.ts
-```
-
-Enable the required Firebase services:
-
-- Firebase Authentication
-- Email and password authentication
-- Cloud Firestore
-
-Configure appropriate Firestore Security Rules to restrict unauthorized access.
-
-Do not publish private credentials, service account keys, passwords, or access tokens in the repository.
-
-### Step 4: Start the Application
-
-Run the following command:
+Run the following command to check code quality:
 
 ```bash
-npx expo start
+npm run lint
 ```
 
-Scan the QR code using a compatible Expo Go application or launch the application using an Android emulator or development build.
+### Automated Testing
 
-To restart the development server and clear its cache:
+Automated test coverage should include:
+
+- Utility functions.
+- Reusable components.
+- Important application workflows.
+
+Actual automated test results and execution evidence must be recorded after the test suite has been executed.
+
+### Testing Documentation
+
+Testing documentation should include:
+
+- Test case description.
+- Expected result.
+- Actual result.
+- Test status.
+- Identified issues.
+- Supporting evidence, when available.
+
+The test cases listed above describe expected behavior and do not represent verified passing results.
+
+## Performance Optimization
+
+Performance considerations for SilkMart include:
+
+- Efficient rendering of product and inventory lists.
+- Reusable interface components.
+- Organized screen and application logic.
+- Efficient management of backend data.
+- Reduction of unnecessary interface updates.
+
+Before-and-after performance measurements should be documented using actual application testing results.
+
+## Application Build
+
+The application uses Expo Application Services to generate an installable Android APK.
+
+### EAS Authentication
+
+To authenticate with EAS:
 
 ```bash
-npx expo start --clear
+npx eas-cli login
 ```
 
-### Step 5: Run on Android
+### Android Preview Build
+
+To generate a preview Android build:
 
 ```bash
-npm run android
+npx eas-cli build --platform android --profile preview
 ```
+
+The generated APK can be installed and tested on a compatible Android device.
 
 ## Android APK Download
 
@@ -384,18 +738,24 @@ SilkMart is packaged as an Android application using Expo Application Services (
 6. Register or sign in using an authorized account.
 7. Access the functionalities available to your assigned role.
 
-## Demo Accounts
+---
 
-The application supports customer, administrator, and approved employee accounts.
+## Development Decisions
 
-| User Role | Demo Account |
+| Development Decision | Reason |
 |---|---|
-| Customer | Provided separately to the instructor |
-| Administrator | Provided separately to the instructor |
-| Approved Employee | Provided separately to the instructor |
-| Pending Employee | Created during the registration demonstration |
+| React Native and Expo | Supports efficient mobile application development. |
+| TypeScript | Provides type safety and maintainable application logic. |
+| Expo Router | Organizes application screens through file-based navigation. |
+| Firebase Authentication | Provides email and password authentication. |
+| Cloud Firestore | Provides centralized data storage and synchronization. |
+| Shared administrative dashboard | Allows administrators and approved employees to manage the same system operations. |
+| Employee approval workflow | Restricts administrative access to approved personnel. |
+| Preferred delivery date confirmation | Allows authorized personnel to coordinate delivery schedules. |
+| EAS Build | Produces an installable Android application. |
+| Figma | Supports organized user interface and user experience design. |
 
-Private account credentials are not published in the public repository.
+Additional technical decisions and trade-offs are intended to be documented in `DECISIONS.md` as part of the final project documentation.
 
 ## Final Project Video Demonstration
 
@@ -403,13 +763,30 @@ Private account credentials are not published in the public repository.
 
 IT313_FinalProject_TeamName_SilkMart
 
+**Google Drive Video Link:**
+
+[Watch the SilkMart Final Project Demonstration](https://drive.google.com/file/d/15ExMcv_2lxSa4cP281dGbcE-kQz6HXDi/view?usp=sharing)
+
 **YouTube Video Link:** To be added.
 
-The final project demonstration covers the application overview, customer functionalities, administrator and employee functionalities, backend integration, device features, application architecture, testing, performance optimization, GitHub repository, and packaged Android build.
+The final project demonstration covers:
+
+- Application overview.
+- Customer functionalities.
+- Administrator and employee functionalities.
+- Backend integration.
+- Device features.
+- Application architecture.
+- Testing.
+- Performance optimization.
+- GitHub repository.
+- Packaged Android build.
 
 ## Functionality Log
 
-The following functionality log identifies the features demonstrated in the final project video.
+The following functionality log identifies the features to be documented from the final project video.
+
+### Project Introduction and Authentication
 
 | Functionality | Shown at (MM:SS) | Presented by |
 |---|---|---|
@@ -419,6 +796,11 @@ The following functionality log identifies the features demonstrated in the fina
 | Welcome screen | TBD | TBD |
 | Customer registration | TBD | TBD |
 | Login and form validation | TBD | TBD |
+
+### Customer Functionality
+
+| Functionality | Shown at (MM:SS) | Presented by |
+|---|---|---|
 | Customer dashboard | TBD | TBD |
 | Silkworm browsing | TBD | TBD |
 | Product information | TBD | TBD |
@@ -431,6 +813,11 @@ The following functionality log identifies the features demonstrated in the fina
 | Order-related communication | TBD | TBD |
 | Customer profile management | TBD | TBD |
 | Customer logout | TBD | TBD |
+
+### Administrator and Staff Functionality
+
+| Functionality | Shown at (MM:SS) | Presented by |
+|---|---|---|
 | Administrator login | TBD | TBD |
 | Administrative dashboard | TBD | TBD |
 | Product management | TBD | TBD |
@@ -448,6 +835,11 @@ The following functionality log identifies the features demonstrated in the fina
 | Administrator and staff notifications | TBD | TBD |
 | Administrator and staff profile | TBD | TBD |
 | Administrator and staff logout | TBD | TBD |
+
+### Technical Implementation
+
+| Functionality | Shown at (MM:SS) | Presented by |
+|---|---|---|
 | Shared state and navigation | TBD | TBD |
 | Firebase Authentication | TBD | TBD |
 | Cloud Firestore integration | TBD | TBD |
@@ -457,6 +849,11 @@ The following functionality log identifies the features demonstrated in the fina
 | Error state and retry | TBD | TBD |
 | Device feature and permission handling | TBD | TBD |
 | Source code and architecture | TBD | TBD |
+
+### Testing, Deployment, and Conclusion
+
+| Functionality | Shown at (MM:SS) | Presented by |
+|---|---|---|
 | Automated testing | TBD | TBD |
 | TypeScript type checking | TBD | TBD |
 | Performance optimization | TBD | TBD |
@@ -466,178 +863,7 @@ The following functionality log identifies the features demonstrated in the fina
 | Known limitations | TBD | TBD |
 | Project conclusion | TBD | TBD |
 
-## State Management
-
-SilkMart uses React hooks and reusable application logic to manage application state and user interactions.
-
-State management supports the coordination of customer orders, shopping bag information, inventory records, notifications, and delivery information.
-
-Firebase provides centralized backend data storage and synchronization between supported customer and administrative operations.
-
-## Backend Integration
-
-SilkMart connects to Firebase through the Firebase SDK.
-
-### Firebase Authentication
-
-Firebase Authentication supports:
-
-- Customer registration
-- Employee registration
-- Email and password authentication
-- User account management
-- Authentication for administrative access
-
-### Cloud Firestore
-
-Cloud Firestore provides centralized storage for:
-
-- User account information
-- Silkworm product listings
-- Customer orders
-- Delivery schedules
-- Inventory records
-- Employee applications
-- Notification records
-- Order-related communication
-
-The customer and administrative interfaces connect to the same backend to support centralized data management.
-
-## Device API Integration
-
-SilkMart uses device image selection for supported application operations.
-
-These include:
-
-- Employee identification document selection
-- Product image selection
-
-The application uses Expo Image Picker to access supported device media.
-
-The final project demonstration includes device functionality and permission handling, including allowed and denied access where applicable.
-
-## Form Validation and Error Handling
-
-The application is designed to validate user inputs and handle invalid operations.
-
-Relevant validation and error-handling scenarios include:
-
-- Required registration information
-- Invalid email addresses
-- Incorrect login credentials
-- Incomplete order information
-- Invalid order quantities
-- Missing employee verification information
-- Network connection errors
-- Empty data records
-- Loading states
-- Device permission handling
-
-## Data Privacy and Security
-
-SilkMart handles necessary user information, including names, email addresses, contact numbers, delivery addresses, order information, and employee identification documents.
-
-The system is designed with the following security considerations:
-
-- Firebase Authentication for user account access.
-- Role-based access to customer and administrative functionalities.
-- Employee verification and approval before administrative access.
-- Cloud Firestore Security Rules to restrict unauthorized access.
-- Customer access limited to their own protected records.
-- Protection of private account credentials and sensitive information.
-
-The project aims to follow the principles of the Data Privacy Act of 2012 (Republic Act No. 10173).
-
-## Testing and Quality Assurance
-
-The following test scenarios are used as a guide for evaluating application functionality.
-
-| Test Case | Expected Result |
-|---|---|
-| Valid customer registration | Customer account is created successfully. |
-| Invalid registration | Validation message is displayed. |
-| Valid login | User accesses the appropriate dashboard. |
-| Invalid login | Authentication error is displayed. |
-| Product browsing | Available silkworm listings are displayed. |
-| Shopping bag management | Selected products and quantities are updated. |
-| Order submission | Customer order is recorded. |
-| Preferred delivery date | Customer delivery request is recorded. |
-| Order confirmation | Customer order status is updated. |
-| Delivery management | Delivery information is updated. |
-| Inventory management | Inventory records reflect authorized changes. |
-| Employee registration | Employee application is submitted for approval. |
-| Employee approval | Approved employee gains administrative access. |
-| Employee rejection | Rejected employee cannot access administrative functions. |
-| Notifications | Relevant system updates are displayed. |
-| Image selection | Supported image selection works correctly. |
-| Network error | Application handles connection failure appropriately. |
-| Data persistence | Saved backend information remains available. |
-| APK installation | Application installs and launches successfully. |
-
-### TypeScript Type Checking
-
-```bash
-npx tsc --noEmit
-```
-
-### Code Linting
-
-```bash
-npm run lint
-```
-
-### Automated Testing
-
-Automated test coverage should include utility functions, reusable components, and important application workflows.
-
-Actual automated test results and execution evidence must be recorded after the test suite has been executed.
-
-## Performance Optimization
-
-Performance considerations for SilkMart include:
-
-- Efficient rendering of product and inventory lists.
-- Reusable interface components.
-- Organized screen and application logic.
-- Efficient management of backend data.
-- Reduction of unnecessary interface updates.
-
-Before-and-after performance measurements should be documented using actual application testing results.
-
-## Application Build
-
-The application uses Expo Application Services to generate an installable Android APK.
-
-To authenticate with EAS:
-
-```bash
-npx eas-cli login
-```
-
-To generate a preview Android build:
-
-```bash
-npx eas-cli build --platform android --profile preview
-```
-
-The generated APK can be installed and tested on a compatible Android device.
-
-## Development Decisions
-
-| Development Decision | Reason |
-|---|---|
-| React Native and Expo | Supports efficient mobile application development. |
-| TypeScript | Provides type safety and maintainable application logic. |
-| Expo Router | Organizes application screens through file-based navigation. |
-| Firebase Authentication | Provides email and password authentication. |
-| Cloud Firestore | Provides centralized data storage and synchronization. |
-| Shared administrative dashboard | Allows administrators and approved employees to manage the same system operations. |
-| Employee approval workflow | Restricts administrative access to approved personnel. |
-| Preferred delivery date confirmation | Allows authorized personnel to coordinate delivery schedules. |
-| EAS Build | Produces an installable Android application. |
-| Figma | Supports organized user interface and user experience design. |
-
-Additional technical decisions and trade-offs are documented in DECISIONS.md as part of the final project documentation.
+---
 
 ## Development Team
 
@@ -674,58 +900,35 @@ The team contribution report records completed tasks, development responsibiliti
 
 Individual evaluation forms are submitted confidentially to the instructor and are not published in the public repository.
 
-## Scope and Limitations
-
-### Scope
-
-SilkMart covers the following:
-
-- Android mobile application for customers, administrators, and approved employees.
-- Online silkworm browsing and ordering.
-- Preferred delivery date requests subject to confirmation.
-- Centralized inventory monitoring for silkworms, cocoons, and silk-related products.
-- Shared administrative dashboard.
-- Employee registration and identification document verification.
-- Employee account approval and rejection.
-- Product management.
-- Order status updates.
-- Notifications.
-- Profile management.
-- Order-related communication.
-
-### Limitations
-
-- Ordering and delivery are limited to silkworms.
-- Cocoons, textiles, fabrics, and threads are included for internal inventory monitoring only.
-- Product pricing and delivery fees are not included.
-- Cash on Delivery and online payment transactions are not included.
-- Real-time GPS tracking is not included.
-- Courier integrations and automated delivery routing are not included.
-- Automated sensor-based cocoon measurements are not included.
-- Real-time biological monitoring is not included.
-- Inventory information is manually recorded and managed by authorized personnel.
-- The application requires an internet connection.
-- Preferred delivery dates are subject to confirmation by authorized PTRI personnel.
-
 ## Future Improvements
 
 Potential future improvements include:
 
+### Reporting and Inventory
+
 - Expanded reporting and analytics.
 - Improved inventory reporting.
-- Enhanced order and delivery notifications.
-- Improved application accessibility.
-- Expanded automated test coverage.
-- Further application performance optimization.
 - Improved inventory monitoring capabilities.
 - Enhanced administrative reporting tools.
+
+### User Experience
+
+- Enhanced order and delivery notifications.
+- Improved application accessibility.
+
+### Technical Improvements
+
+- Expanded automated test coverage.
+- Further application performance optimization.
+
+---
 
 ## Final Project Submission Links
 
 | Requirement | Link |
 |---|---|
-| GitHub Repository | This repository |
-| Final Video Demonstration | (https://drive.google.com/file/d/15ExMcv_2lxSa4cP281dGbcE-kQz6HXDi/view?usp=sharing) |
+| GitHub Repository | [SilkMart GitHub Repository](https://github.com/angeljunebayarcal-pixel/SILKMART-mobile-prog) |
+| Final Video Demonstration | [Watch Final Project Demonstration](https://drive.google.com/file/d/15ExMcv_2lxSa4cP281dGbcE-kQz6HXDi/view?usp=sharing) |
 | Android APK Build | [Download SilkMart APK](https://expo.dev/accounts/aj_bayarcal20/projects/mobile/builds/7a9dbd87-a521-4abd-8a42-183af77ccdd0) |
 
 ## Acknowledgment
