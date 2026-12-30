@@ -1,3 +1,6 @@
+// =====================================
+// CUSTOMER ORDER MANAGEMENT
+// =====================================
 
 import React, {
   useEffect,
@@ -22,6 +25,7 @@ import {
 
 import { Ionicons } from "@expo/vector-icons";
 
+// Firebase database operations
 import {
   collection,
   doc,
@@ -33,6 +37,7 @@ import {
 
 import { auth, db } from "../../firebase/config";
 
+// Shared administrative UI components
 import {
   C,
   Fade,
@@ -44,6 +49,7 @@ import {
 
 import type { DemoOrder } from "../../lib/customerOrders";
 
+// Order messaging utilities
 import {
   formatOrderChatTime,
   MAX_CHAT_MESSAGE_LENGTH,
@@ -88,6 +94,7 @@ const FILTERS: OrderFilter[] = [
   "Rejected",
 ];
 
+// Shared interface colors
 const GREEN = C.green;
 const DARK = C.dark;
 const MUTED = "#627C6E";
@@ -95,6 +102,10 @@ const SURFACE = "#FFFDF8";
 const LINE = C.line;
 const RED = "#A43F3F";
 const SOFT = "#EAF2E8";
+
+// =====================================
+// DATE AND ERROR FORMATTING
+// =====================================
 
 function friendlyDate(value?: string): string {
   if (!value) return "Not set";
@@ -140,6 +151,7 @@ function errorMessage(reason: unknown): string {
 // PRODUCT IMAGE
 // =====================================
 
+// Displays the product image or a fallback icon.
 function ProductPhoto({
   imageUrl,
   name,
@@ -185,6 +197,7 @@ function ProductPhoto({
 // INFORMATION ROW
 // =====================================
 
+// Reusable row for customer and order information.
 function DetailRow({
   icon,
   label,
@@ -222,7 +235,9 @@ function DetailRow({
 // =====================================
 
 export default function CustomerOrders() {
-  // ORDERS
+  // =====================================
+  // ORDER STATE MANAGEMENT
+  // =====================================
 
   const [orders, setOrders] = useState<StaffOrder[]>([]);
   const [productImages, setProductImages] = useState<
@@ -235,7 +250,9 @@ export default function CustomerOrders() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
-  // ORDER DECISION
+  // =====================================
+  // ORDER DECISION STATE
+  // =====================================
 
   const [
     decisionConfirmation,
@@ -247,7 +264,9 @@ export default function CustomerOrders() {
 
   const [decisionError, setDecisionError] = useState("");
 
-  // CUSTOMER DETAILS
+  // =====================================
+  // CUSTOMER DETAILS STATE
+  // =====================================
 
   const [selectedOrderId, setSelectedOrderId] =
     useState<string | null>(null);
@@ -260,7 +279,9 @@ export default function CustomerOrders() {
 
   const [customerError, setCustomerError] = useState("");
 
-  // CHAT
+  // =====================================
+  // CUSTOMER CHAT STATE
+  // =====================================
 
   const [chatOpen, setChatOpen] = useState(false);
 
@@ -276,7 +297,9 @@ export default function CustomerOrders() {
     React.ElementRef<typeof ScrollView> | null
   >(null);
 
-  // DELETE CHAT MESSAGE
+  // =====================================
+  // CHAT MESSAGE DELETION STATE
+  // =====================================
 
   const [messageToDelete, setMessageToDelete] =
     useState<MessageDeleteTarget | null>(null);
@@ -291,6 +314,7 @@ export default function CustomerOrders() {
   // REAL-TIME ORDERS
   // =====================================
 
+  // Subscribe to Firestore order updates.
   useEffect(() => {
     const unsubscribe = onSnapshot(
       collection(db, "orders"),
@@ -328,6 +352,7 @@ export default function CustomerOrders() {
     return unsubscribe;
   }, []);
 
+  // Retrieve the currently selected order.
   const selectedOrder = useMemo(
     () =>
       orders.find(order => order.id === selectedOrderId) ??
@@ -355,6 +380,7 @@ export default function CustomerOrders() {
   // PRODUCT IMAGES
   // =====================================
 
+  // Retrieve product images from Firestore.
   useEffect(() => {
     let active = true;
 
@@ -404,6 +430,7 @@ export default function CustomerOrders() {
   // CUSTOMER INFORMATION
   // =====================================
 
+  // Load the customer profile associated with an order.
   useEffect(() => {
     if (!selectedOrder?.customerUid) {
       setCustomer(null);
@@ -465,6 +492,7 @@ export default function CustomerOrders() {
   // SEARCH AND FILTER
   // =====================================
 
+  // Filter orders using the selected status and search query.
   const displayed = useMemo(() => {
     const search = queryText.trim().toLowerCase();
 
@@ -506,6 +534,7 @@ export default function CustomerOrders() {
     });
   }
 
+  // Update pending orders through a Firestore transaction.
   async function updateStatus(
     orderId: string,
     status: OrderDecision
@@ -586,6 +615,7 @@ export default function CustomerOrders() {
   // CHAT SUBSCRIPTION
   // =====================================
 
+  // Listen for messages belonging to the selected order.
   useEffect(() => {
     if (!chatOpen || !selectedOrderId) {
       setChatMessages([]);
@@ -701,6 +731,7 @@ export default function CustomerOrders() {
   // PERMANENT CHAT DELETION
   // =====================================
 
+  // Verify message ownership before permanent deletion.
   async function confirmMessageDelete() {
     const target = messageToDelete;
     const uid = auth.currentUser?.uid;
@@ -812,9 +843,8 @@ export default function CustomerOrders() {
       </View>
     );
   }
-
-  // =====================================
-  // SCREEN
+    // =====================================
+  // MAIN SCREEN INTERFACE
   // =====================================
 
   return (
@@ -830,7 +860,7 @@ export default function CustomerOrders() {
           description="Review purchases, customer information and delivery-date requests."
         />
 
-        {/* STATISTICS */}
+        {/* ORDER STATISTICS */}
 
         <Fade delay={100}>
           <View style={styles.statsContainer}>
@@ -866,7 +896,7 @@ export default function CustomerOrders() {
           </View>
         </Fade>
 
-        {/* SEARCH AND FILTERS */}
+        {/* SEARCH AND FILTER CONTROLS */}
 
         <View style={S.card}>
           <Search
@@ -905,6 +935,8 @@ export default function CustomerOrders() {
             })}
           </ScrollView>
 
+          {/* LOADING, ERROR AND EMPTY STATES */}
+
           {loading && (
             <ActivityIndicator color={GREEN} />
           )}
@@ -921,7 +953,7 @@ export default function CustomerOrders() {
             </Text>
           )}
 
-          {/* ORDER LIST */}
+          {/* CUSTOMER ORDER LIST */}
 
           {displayed.map(order => (
             <View
@@ -992,6 +1024,8 @@ export default function CustomerOrders() {
                   color={GREEN}
                 />
               </Pressable>
+
+              {/* PENDING ORDER ACTIONS */}
 
               {order.status === "Pending" && (
                 <View style={styles.actions}>
@@ -1080,6 +1114,8 @@ export default function CustomerOrders() {
                   contentContainerStyle={styles.modalContent}
                   showsVerticalScrollIndicator={false}
                 >
+                  {/* CUSTOMER PROFILE INFORMATION */}
+
                   <Text style={styles.sectionEyebrow}>
                     CUSTOMER INFORMATION
                   </Text>
@@ -1151,11 +1187,15 @@ export default function CustomerOrders() {
                     </View>
                   )}
 
+                  {/* ORDERED PRODUCT DETAILS */}
+
                   <Text style={styles.sectionEyebrow}>
                     ORDERED PRODUCTS
                   </Text>
 
                   {renderProducts(selectedOrder, true)}
+
+                  {/* ORDER AND DELIVERY SUMMARY */}
 
                   <Text style={styles.sectionEyebrow}>
                     ORDER INFORMATION
@@ -1207,6 +1247,8 @@ export default function CustomerOrders() {
                     />
                   </View>
                 </ScrollView>
+
+                {/* ORDER DETAILS FOOTER ACTIONS */}
 
                 <View style={styles.modalFooter}>
                   {selectedOrder.status === "Pending" && (
@@ -1329,6 +1371,8 @@ export default function CustomerOrders() {
               </Text>
             )}
 
+            {/* CONFIRMATION DIALOG ACTIONS */}
+
             <View style={styles.decisionActions}>
               <Pressable
                 disabled={!!busy}
@@ -1401,6 +1445,9 @@ export default function CustomerOrders() {
           }
         >
           <View style={styles.chatCard}>
+
+            {/* CHAT HEADER */}
+
             <View style={styles.chatHeader}>
               <Pressable
                 onPress={closeChat}
@@ -1437,6 +1484,8 @@ export default function CustomerOrders() {
                 color={GREEN}
               />
             </View>
+
+            {/* CHAT MESSAGE LIST */}
 
             <ScrollView
               ref={chatScrollRef}
@@ -1479,7 +1528,7 @@ export default function CustomerOrders() {
                   </View>
                 )}
 
-              {/* MESSAGES */}
+              {/* CUSTOMER AND STAFF MESSAGES */}
 
               {chatMessages.map(message => {
                 const fromMe =
@@ -1554,7 +1603,7 @@ export default function CustomerOrders() {
               })}
             </ScrollView>
 
-            {/* CHAT INPUT */}
+            {/* CHAT INPUT AND SEND ACTION */}
 
             <View style={styles.chatComposer}>
               {!!chatError && (
@@ -1657,6 +1706,8 @@ export default function CustomerOrders() {
               </Text>
             )}
 
+            {/* MESSAGE DELETION ACTIONS */}
+
             <View style={styles.decisionActions}>
               <Pressable
                 disabled={deletingMessage}
@@ -1701,12 +1752,15 @@ export default function CustomerOrders() {
     </>
   );
 }
-
 // =====================================
-// STYLES
+// SCREEN STYLES
 // =====================================
 
 const styles = StyleSheet.create({
+  // =====================================
+  // ORDER STATISTICS AND FILTERS
+  // =====================================
+
   statsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1718,6 +1772,10 @@ const styles = StyleSheet.create({
     gap: 7,
     marginBottom: 17,
   },
+
+  // =====================================
+  // CUSTOMER ORDER LIST
+  // =====================================
 
   orderContainer: {
     borderTopWidth: 1,
@@ -1731,6 +1789,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
+
+  // =====================================
+  // PRODUCT LIST AND IMAGES
+  // =====================================
 
   productList: {
     marginTop: 5,
@@ -1783,6 +1845,10 @@ const styles = StyleSheet.create({
     color: MUTED,
   },
 
+  // =====================================
+  // ORDER INFORMATION AND ACTIONS
+  // =====================================
+
   orderDetails: {
     gap: 5,
     marginTop: 4,
@@ -1825,6 +1891,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
+  // =====================================
+  // INTERACTION AND ERROR STATES
+  // =====================================
+
   pressed: {
     opacity: 0.75,
   },
@@ -1841,7 +1911,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  // MODALS
+  // =====================================
+  // MODAL CONTAINERS
+  // =====================================
 
   modalBackdrop: {
     flex: 1,
@@ -1910,6 +1982,10 @@ const styles = StyleSheet.create({
     marginBottom: 13,
   },
 
+  // =====================================
+  // CUSTOMER PROFILE CARD
+  // =====================================
+
   customerCard: {
     padding: 14,
     backgroundColor: "#F5F8F1",
@@ -1944,6 +2020,10 @@ const styles = StyleSheet.create({
     color: MUTED,
     marginTop: 4,
   },
+
+  // =====================================
+  // INFORMATION ROWS AND ORDER SUMMARY
+  // =====================================
 
   detailRow: {
     flexDirection: "row",
@@ -1982,6 +2062,10 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 8,
   },
+
+  // =====================================
+  // ORDER DETAILS MODAL ACTIONS
+  // =====================================
 
   modalFooter: {
     padding: 15,
@@ -2041,7 +2125,9 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+  // =====================================
   // CONFIRMATION DIALOGS
+  // =====================================
 
   decisionCard: {
     width: "100%",
@@ -2134,7 +2220,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
 
-  // CHAT
+  // =====================================
+  // CUSTOMER CHAT CONTAINER AND HEADER
+  // =====================================
 
   chatCard: {
     width: "100%",
@@ -2176,6 +2264,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 
+  // =====================================
+  // CHAT MESSAGE LIST AND EMPTY STATE
+  // =====================================
+
   chatMessages: {
     flex: 1,
   },
@@ -2209,6 +2301,10 @@ const styles = StyleSheet.create({
     marginTop: 9,
     textAlign: "center",
   },
+
+  // =====================================
+  // MESSAGE ALIGNMENT AND CHAT BUBBLES
+  // =====================================
 
   chatMessageRow: {
     width: "100%",
@@ -2250,6 +2346,10 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
 
+  // =====================================
+  // MESSAGE FOOTER AND DELETE ACTION
+  // =====================================
+
   messageFooter: {
     flexDirection: "row",
     alignItems: "center",
@@ -2273,6 +2373,10 @@ const styles = StyleSheet.create({
     borderRadius: 7,
     backgroundColor: "rgba(255,255,255,0.16)",
   },
+
+  // =====================================
+  // CHAT COMPOSER AND SEND BUTTON
+  // =====================================
 
   chatComposer: {
     borderTopWidth: 1,

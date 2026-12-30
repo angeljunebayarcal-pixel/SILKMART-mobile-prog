@@ -1,3 +1,4 @@
+// SILKMART - ADMIN/STAFF INVENTORY MANAGEMENT
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -13,9 +14,11 @@ import {
   View,
 } from "react-native";
 
+// Icon library and authentication listener.
 import { Ionicons } from "@expo/vector-icons";
 import { onAuthStateChanged, type User } from "firebase/auth";
 
+// Firestore subscriptions, transactions, and batch operations.
 import {
   collection,
   deleteDoc,
@@ -28,6 +31,7 @@ import {
   type DocumentReference,
 } from "firebase/firestore";
 
+// Image selection and compression utilities.
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
 
@@ -122,6 +126,7 @@ const COCOON_LOW_STOCK_THRESHOLD = 100;
 const UNASSIGNED_COCOON_REGION_ID = "unassigned";
 const COCOON_STOCK_FIELDS = ["good", "minor", "unusable", "reserved"] as const;
 
+// Default values for a new silkworm species.
 const blankSpecies = (): Species => ({
   id: "",
   name: "",
@@ -140,6 +145,7 @@ const blankSpecies = (): Species => ({
 const asNumber = (value: unknown) =>
   Number.isFinite(Number(value)) ? Number(value) : 0;
 
+// Normalize stored cocoon quantities.
 function readCocoonStock(data: Record<string, unknown> = {}): Cocoons {
   return {
     good: asNumber(data.good),
@@ -150,6 +156,7 @@ function readCocoonStock(data: Record<string, unknown> = {}): Cocoons {
   };
 }
 
+// Validate whole-number inventory inputs.
 const positiveInteger = (value: string) =>
   value.trim() !== "" &&
   /^\d+$/.test(value) &&
@@ -270,6 +277,7 @@ function SelectChips({
 // =====================================
 
 export default function Inventory() {
+  // Authentication and inventory screen state.
   const [user, setUser] = useState<User | null>(
     auth.currentUser
   );
@@ -411,6 +419,7 @@ export default function Inventory() {
       setReady(true);
     };
 
+    // Subscribe to silkworm species records.
     const subSpecies = onSnapshot(
       collection(db, "inventory_species"),
       snapshot => {
@@ -453,6 +462,7 @@ export default function Inventory() {
       handleError
     );
 
+    // Subscribe to regional cocoon inventory.
     const subCocoonRegions = onSnapshot(
       collection(db, "cocoon_regions"),
       snapshot => {
@@ -549,6 +559,7 @@ export default function Inventory() {
     [query, species]
   );
 
+  // Calculate inventory totals and low-stock alerts.
   const totalWorms = species.reduce(
     (sum, item) =>
       sum + item.quantity,
@@ -560,6 +571,7 @@ export default function Inventory() {
       item.quantity <= item.threshold
   );
 
+  // Aggregate cocoon stock across all regions.
   const cocoonTotals = cocoonRegions.reduce(
     (total, region) => ({
       good: total.good + region.good,
@@ -843,6 +855,7 @@ export default function Inventory() {
         updatedBy: user.uid,
       };
 
+      // Save species changes and activity together.
       await runTransaction(db, async transaction => {
         let previousQuantity = 0;
 
@@ -1091,6 +1104,7 @@ export default function Inventory() {
       const reference = doc(db, "cocoon_regions", regionId);
       const activityRef = doc(collection(db, "inventory_activity"));
 
+      // Validate and save regional stock atomically.
       await runTransaction(db, async transaction => {
         const snapshot = await transaction.get(reference);
 
@@ -1230,8 +1244,7 @@ export default function Inventory() {
   // =====================================
   // INVENTORY SCREEN UI
   // =====================================
-
-  return (
+    return (
     <View style={S.page}>
       <ScrollView
         contentContainerStyle={
@@ -1293,6 +1306,7 @@ export default function Inventory() {
           </View>
         </Fade>
 
+        {/* INVENTORY TAB SELECTOR */}
         <View style={styles.tabs}>
           {(["Silkworms", "Cocoons"] as Tab[]).map(
             option => (
@@ -1364,6 +1378,7 @@ export default function Inventory() {
                 </Text>
               )}
 
+              {/* SILKWORM SPECIES RECORDS */}
               {filtered.map(item => (
                 <View
                   key={item.id}
@@ -1531,6 +1546,7 @@ export default function Inventory() {
                   </View>
                 )}
 
+                {/* INDIVIDUAL COCOON REGION RECORDS */}
                 {cocoonRegions.map(region => (
                   <View key={region.id} style={styles.speciesCard}>
                     <Pressable
@@ -1598,6 +1614,7 @@ export default function Inventory() {
           </Fade>
         )}
 
+        {/* LOW-STOCK ALERTS */}
         {lowStockAlertCount > 0 && (
           <Fade delay={160}>
             <View style={S.card}>
@@ -2392,12 +2409,12 @@ export default function Inventory() {
     </View>
   );
 }
-
 // =====================================
 // STYLES
 // =====================================
 
 const styles = StyleSheet.create({
+  // Dashboard statistics and navigation tabs.
   statGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -2440,6 +2457,7 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
 
+  // Species cards and inventory thumbnails.
   speciesCard: {
     borderTopWidth: 1,
     borderColor: C.line,
@@ -2513,6 +2531,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
 
+  // Cocoon stock metrics and region cards.
   metrics: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -2618,6 +2637,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 
+  // Shared modal layout and editor fields.
   backdrop: {
     flex: 1,
     backgroundColor: "rgba(9,30,18,0.5)",

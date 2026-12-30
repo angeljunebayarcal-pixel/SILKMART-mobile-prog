@@ -1,3 +1,6 @@
+// =====================================
+// SILKMART DELIVERY MANAGEMENT
+// =====================================
 
 import React, { useEffect, useMemo, useState } from "react";
 
@@ -14,6 +17,7 @@ import {
 
 import { Ionicons } from "@expo/vector-icons";
 
+// Firebase database operations
 import {
   collection,
   doc,
@@ -25,6 +29,7 @@ import {
 
 import { auth, db } from "../../firebase/config";
 
+// Shared administrative interface components
 import {
   C,
   Heading,
@@ -35,6 +40,7 @@ import {
 
 import DeliveryDateModal from "../../components/DeliveryDateModal";
 
+// Delivery completion and inventory integration
 import { completeSilkwormDelivery } from "../../lib/silkwormDelivery";
 
 import type {
@@ -43,7 +49,7 @@ import type {
 } from "../../lib/customerOrders";
 
 // =====================================
-// TYPES
+// DELIVERY TYPES
 // =====================================
 
 type DeliveryFilter =
@@ -59,6 +65,10 @@ type StageAction = {
   label: string;
   icon: React.ComponentProps<typeof Ionicons>["name"];
 };
+
+// =====================================
+// DELIVERY CONSTANTS
+// =====================================
 
 const FILTERS: DeliveryFilter[] = [
   "All",
@@ -77,13 +87,15 @@ const STAGES: DeliveryStatus[] = [
   "Delivered",
 ];
 
+// Shared interface colors
 const MUTED = "#627C6E";
 const SURFACE = "#FFFDF8";
 
 // =====================================
-// HELPERS
+// DATE FORMATTING AND VALIDATION
 // =====================================
 
+// Format delivery dates for display.
 function formatDate(value?: string): string {
   if (!value) return "Not set";
 
@@ -109,6 +121,7 @@ function formatDate(value?: string): string {
   });
 }
 
+// Return today's date using the device's local time.
 function localToday(): string {
   const date = new Date();
 
@@ -119,6 +132,7 @@ function localToday(): string {
   ].join("-");
 }
 
+// Validate the selected delivery date.
 function validDeliveryDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -133,6 +147,10 @@ function validDeliveryDate(value: string): boolean {
     date.getDate() === day
   );
 }
+
+// =====================================
+// DELIVERY STAGE TRANSITIONS
+// =====================================
 
 function nextStage(status: DeliveryStatus): StageAction | null {
   switch (status) {
@@ -162,6 +180,11 @@ function nextStage(status: DeliveryStatus): StageAction | null {
   }
 }
 
+// =====================================
+// FIRESTORE ORDER NORMALIZATION
+// =====================================
+
+// Convert Firestore records into the application's order format.
 function normalizeOrder(
   id: string,
   data: Record<string, any>
@@ -197,9 +220,10 @@ function normalizeOrder(
 }
 
 // =====================================
-// PRODUCT PHOTO
+// PRODUCT PHOTO COMPONENT
 // =====================================
 
+// Display a product image or a fallback icon.
 function ProductPhoto({
   imageUrl,
   name,
@@ -235,23 +259,39 @@ function ProductPhoto({
 }
 
 // =====================================
-// DELIVERY SCREEN
+// MAIN DELIVERY MANAGEMENT SCREEN
 // =====================================
 
 export default function Delivery() {
+  // =====================================
+  // ORDER AND PRODUCT STATE
+  // =====================================
+
   const [orders, setOrders] = useState<DemoOrder[]>([]);
 
   const [productImages, setProductImages] = useState<
     Record<string, string>
   >({});
 
+  // =====================================
+  // SEARCH AND SELECTION STATE
+  // =====================================
+
   const [queryText, setQueryText] = useState("");
   const [filter, setFilter] = useState<DeliveryFilter>("All");
   const [selectedOrderId, setSelectedOrderId] =
     useState<string | null>(null);
 
+  // =====================================
+  // CALENDAR AND SAVING STATE
+  // =====================================
+
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  // =====================================
+  // CONFIRMATION DIALOG STATE
+  // =====================================
 
   const [stageConfirmation, setStageConfirmation] =
     useState<{
@@ -262,13 +302,18 @@ export default function Delivery() {
   const [deleteConfirmationId, setDeleteConfirmationId] =
     useState<string | null>(null);
 
+  // =====================================
+  // LOADING AND ERROR STATE
+  // =====================================
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   // =====================================
-  // REAL-TIME ORDERS
+  // REAL-TIME ORDER SUBSCRIPTION
   // =====================================
 
+  // Listen for order changes in Firestore.
   useEffect(() => {
     const unsubscribe = onSnapshot(
       collection(db, "orders"),
@@ -306,7 +351,7 @@ export default function Delivery() {
   );
 
   // =====================================
-  // PRODUCT IDS
+  // UNIQUE PRODUCT IDENTIFIERS
   // =====================================
 
   const productIdsKey = useMemo(() => {
@@ -371,7 +416,7 @@ export default function Delivery() {
   }, [productIdsKey]);
 
   // =====================================
-  // SEARCH AND FILTER
+  // DELIVERY SEARCH AND FILTERING
   // =====================================
 
   const displayed = useMemo(() => {
@@ -399,7 +444,7 @@ export default function Delivery() {
   }, [orders, filter, queryText]);
 
   // =====================================
-  // SAVE DELIVERY UPDATE
+  // SAVE DELIVERY UPDATES
   // =====================================
 
   async function saveDelivery(
@@ -414,7 +459,7 @@ export default function Delivery() {
 
     try {
       // =====================================
-      // NEW: DELIVERED + STOCK DEDUCTION
+      // DELIVERY COMPLETION AND STOCK DEDUCTION
       // =====================================
       //
       // The helper updates the order, purchased
@@ -450,6 +495,7 @@ export default function Delivery() {
 
         const data = snapshot.data();
 
+        // Only confirmed orders can proceed to delivery.
         if (data.status !== "Confirmed") {
           throw new Error(
             "Only confirmed orders can be scheduled for delivery."
@@ -461,11 +507,16 @@ export default function Delivery() {
             ? data.deliveryStatus
             : "Pending";
 
+        // Completed deliveries cannot be modified.
         if (currentStatus === "Delivered") {
           throw new Error(
             "This order is already delivered and cannot be changed."
           );
         }
+
+        // =====================================
+        // SCHEDULING AND RESCHEDULING
+        // =====================================
 
         if (nextStatus === "Scheduled") {
           if (
@@ -504,6 +555,10 @@ export default function Delivery() {
           return;
         }
 
+        // =====================================
+        // VALIDATE NEXT DELIVERY STAGE
+        // =====================================
+
         const expected = nextStage(currentStatus);
 
         if (
@@ -524,6 +579,10 @@ export default function Delivery() {
             "Confirm a delivery date before updating its delivery stage."
           );
         }
+
+        // =====================================
+        // SAVE DELIVERY STATUS AND TIMESTAMP
+        // =====================================
 
         const stageTimestampField =
           nextStatus === "Preparing"
@@ -552,7 +611,7 @@ export default function Delivery() {
   }
 
   // =====================================
-  // PERMANENTLY DELETE ELIGIBLE ORDER
+  // PERMANENTLY DELETE ELIGIBLE ORDERS
   // =====================================
 
   async function deleteEligibleOrder(orderId: string) {
@@ -575,6 +634,7 @@ export default function Delivery() {
 
         const data = snapshot.data();
 
+        // Verify that the order is eligible for deletion.
         const isDelivered =
           data.status === "Confirmed" &&
           data.deliveryStatus === "Delivered";
@@ -605,7 +665,7 @@ export default function Delivery() {
   }
 
   // =====================================
-  // OPEN DELIVERY CALENDAR
+  // DELIVERY CALENDAR CONTROLS
   // =====================================
 
   function openCalendar(order: DemoOrder) {
@@ -631,7 +691,7 @@ export default function Delivery() {
   }
 
   // =====================================
-  // STATISTICS
+  // DELIVERY DASHBOARD STATISTICS
   // =====================================
 
   const readyCount = orders.filter(
@@ -651,9 +711,8 @@ export default function Delivery() {
   const deliveredCount = orders.filter(
     order => order.deliveryStatus === "Delivered"
   ).length;
-
-  // =====================================
-  // SCREEN
+    // =====================================
+  // MAIN DELIVERY SCREEN INTERFACE
   // =====================================
 
   return (
@@ -696,7 +755,7 @@ export default function Delivery() {
         />
       </View>
 
-      {/* DELIVERY REQUESTS */}
+      {/* DELIVERY REQUESTS AND SEARCH */}
 
       <View style={S.card}>
         <Search
@@ -704,6 +763,8 @@ export default function Delivery() {
           onChange={setQueryText}
           placeholder="Search order ID, customer or product..."
         />
+
+        {/* DELIVERY STATUS FILTERS */}
 
         <ScrollView
           horizontal
@@ -737,6 +798,8 @@ export default function Delivery() {
           })}
         </ScrollView>
 
+        {/* LOADING, ERROR AND EMPTY STATES */}
+
         {loading && (
           <ActivityIndicator color={C.green} />
         )}
@@ -753,7 +816,7 @@ export default function Delivery() {
           </Text>
         )}
 
-        {/* INDIVIDUAL ORDERS */}
+        {/* INDIVIDUAL DELIVERY ORDERS */}
 
         {displayed.map(order => {
           const stage = nextStage(order.deliveryStatus);
@@ -780,7 +843,7 @@ export default function Delivery() {
                 Customer UID: {order.customerUid}
               </Text>
 
-              {/* PRODUCTS */}
+              {/* ORDERED PRODUCT LIST */}
 
               <View style={styles.productList}>
                 {(order.items ?? []).map(
@@ -821,7 +884,7 @@ export default function Delivery() {
                 )}
               </View>
 
-              {/* ORDER SUMMARY */}
+              {/* ORDER AND DELIVERY SUMMARY */}
 
               <View style={styles.summary}>
                 <Text style={styles.summaryText}>
@@ -847,10 +910,13 @@ export default function Delivery() {
                 </Text>
               </View>
 
-              {/* DELIVERY ACTIONS */}
+              {/* DELIVERY MANAGEMENT ACTIONS */}
 
               {isConfirmed ? (
                 <View style={styles.actions}>
+
+                  {/* SCHEDULE OR RESCHEDULE DELIVERY */}
+
                   {canSchedule && (
                     <Pressable
                       disabled={saving}
@@ -868,6 +934,8 @@ export default function Delivery() {
                       </Text>
                     </Pressable>
                   )}
+
+                  {/* ADVANCE TO THE NEXT DELIVERY STAGE */}
 
                   {stage &&
                     !!order.confirmedDeliveryDate && (
@@ -896,6 +964,8 @@ export default function Delivery() {
                       </Pressable>
                     )}
 
+                  {/* COMPLETED DELIVERY INDICATOR */}
+
                   {order.deliveryStatus === "Delivered" && (
                     <View style={styles.completedBox}>
                       <Ionicons
@@ -909,6 +979,8 @@ export default function Delivery() {
                       </Text>
                     </View>
                   )}
+
+                  {/* DELETE COMPLETED DELIVERY */}
 
                   {order.deliveryStatus === "Delivered" && (
                     <Pressable
@@ -937,6 +1009,9 @@ export default function Delivery() {
                 </View>
               ) : (
                 <View>
+
+                  {/* PENDING OR REJECTED ORDER NOTICE */}
+
                   <View style={styles.noticeBox}>
                     <Ionicons
                       name={
@@ -954,6 +1029,8 @@ export default function Delivery() {
                         : "Confirm this order in Customer Orders before scheduling delivery."}
                     </Text>
                   </View>
+
+                  {/* DELETE REJECTED ORDER */}
 
                   {order.status === "Rejected" &&
                     order.deliveryStatus === "Pending" && (
@@ -988,7 +1065,9 @@ export default function Delivery() {
         })}
       </View>
 
-      {/* DELIVERY DATE MODAL */}
+      {/* =====================================
+          DELIVERY DATE SELECTION MODAL
+          ===================================== */}
 
       <DeliveryDateModal
         visible={calendarOpen}
@@ -1005,7 +1084,9 @@ export default function Delivery() {
         }}
       />
 
-      {/* DELIVERY CONFIRMATION */}
+      {/* =====================================
+          DELIVERY STAGE CONFIRMATION MODAL
+          ===================================== */}
 
       <Modal
         visible={stageConfirmation !== null}
@@ -1038,6 +1119,8 @@ export default function Delivery() {
                   ? `Change delivery status to "${stageConfirmation.next}"?`
                   : ""}
             </Text>
+
+            {/* DELIVERY CONFIRMATION ACTIONS */}
 
             <View style={styles.confirmActions}>
               <Pressable
@@ -1086,7 +1169,9 @@ export default function Delivery() {
         </View>
       </Modal>
 
-      {/* DELETE ORDER CONFIRMATION */}
+      {/* =====================================
+          ORDER DELETION CONFIRMATION MODAL
+          ===================================== */}
 
       <Modal
         visible={deleteConfirmationId !== null}
@@ -1120,6 +1205,8 @@ export default function Delivery() {
               order history and delivery management. This
               action cannot be undone.
             </Text>
+
+            {/* ORDER DELETION ACTIONS */}
 
             <View style={styles.confirmActions}>
               <Pressable
@@ -1164,7 +1251,9 @@ export default function Delivery() {
         </View>
       </Modal>
 
-      {/* CALENDAR INFORMATION */}
+      {/* =====================================
+          DELIVERY CALENDAR INFORMATION
+          ===================================== */}
 
       <View style={S.card}>
         <Text style={S.sectionTitle}>
@@ -1183,10 +1272,14 @@ export default function Delivery() {
 }
 
 // =====================================
-// STYLES
+// DELIVERY SCREEN STYLES
 // =====================================
 
 const styles = StyleSheet.create({
+  // =====================================
+  // CONFIRMATION MODAL CONTAINERS
+  // =====================================
+
   confirmBackdrop: {
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.5)",
@@ -1228,6 +1321,10 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
 
+  // =====================================
+  // CONFIRMATION MODAL BUTTONS
+  // =====================================
+
   confirmActions: {
     flexDirection: "row",
     gap: 10,
@@ -1265,6 +1362,10 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 12,
   },
+
+  // =====================================
+  // ORDER DELETION STYLES
+  // =====================================
 
   deleteConfirmIcon: {
     width: 50,
@@ -1307,6 +1408,10 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+  // =====================================
+  // DASHBOARD STATISTICS AND FILTERS
+  // =====================================
+
   statsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1319,6 +1424,10 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
 
+  // =====================================
+  // ORDER LIST CONTAINERS
+  // =====================================
+
   orderContainer: {
     borderTopWidth: 1,
     borderColor: C.line,
@@ -1330,6 +1439,10 @@ const styles = StyleSheet.create({
     color: MUTED,
     fontSize: 10,
   },
+
+  // =====================================
+  // PRODUCT LIST AND PRODUCT IMAGES
+  // =====================================
 
   productList: {
     gap: 9,
@@ -1377,6 +1490,10 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
 
+  // =====================================
+  // ORDER AND DELIVERY SUMMARY
+  // =====================================
+
   summary: {
     marginTop: 6,
     padding: 12,
@@ -1390,6 +1507,10 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 17,
   },
+
+  // =====================================
+  // DELIVERY ACTION BUTTONS
+  // =====================================
 
   actions: {
     flexDirection: "row",
@@ -1427,6 +1548,10 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
 
+  // =====================================
+  // COMPLETED DELIVERY INDICATOR
+  // =====================================
+
   completedBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -1441,6 +1566,10 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
   },
+
+  // =====================================
+  // ORDER NOTICES AND ERROR MESSAGES
+  // =====================================
 
   noticeBox: {
     flexDirection: "row",
@@ -1464,6 +1593,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginBottom: 10,
   },
+
+  // =====================================
+  // DELIVERY CALENDAR INFORMATION
+  // =====================================
 
   calendarInfo: {
     color: MUTED,
