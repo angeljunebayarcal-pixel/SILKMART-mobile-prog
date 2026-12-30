@@ -1,3 +1,7 @@
+// ======================================================
+// IMPORTS
+// ======================================================
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -24,11 +28,19 @@ import { createDemoOrder } from "../../lib/customerOrders";
 import { useNotificationCounts } from "../../lib/useNotificationCounts";
 import DeliveryDateModal from "../../components/DeliveryDateModal";
 
+// ======================================================
+// THEME CONSTANTS
+// ======================================================
+
 const GREEN = "#235F45";
 const DARK = "#173B2C";
 const MUTED = "#627C6E";
 const CREAM = "#FAF9F1";
 const BORDER = "#D5DDCF";
+
+// ======================================================
+// PRODUCT DATA STRUCTURE
+// ======================================================
 
 type Product = {
   id: string;
@@ -46,15 +58,30 @@ type Product = {
   }[];
 };
 
+// Product color mapping
+
 const COLOR_HEX: Record<string, string> = {
-  White: "#FFFFFF", Black: "#242424", Red: "#CC4E4E",
-  Pink: "#ED9EB9", Orange: "#E99B56", Yellow: "#EACB59",
-  Green: "#679E75", Blue: "#679ACF", Purple: "#9875B5",
-  Brown: "#98765D", Beige: "#D6BFA1", Gray: "#A5A8A8",
+  White: "#FFFFFF",
+  Black: "#242424",
+  Red: "#CC4E4E",
+  Pink: "#ED9EB9",
+  Orange: "#E99B56",
+  Yellow: "#EACB59",
+  Green: "#679E75",
+  Blue: "#679ACF",
+  Purple: "#9875B5",
+  Brown: "#98765D",
+  Beige: "#D6BFA1",
+  Gray: "#A5A8A8",
 };
+
+// ======================================================
+// PRODUCT HELPER FUNCTIONS
+// ======================================================
 
 function fromFirestore(id: string, data: Record<string, any>): Product {
   const stock = Number(data.stock ?? 0);
+
   return {
     id,
     name: String(data.name ?? ""),
@@ -65,23 +92,34 @@ function fromFirestore(id: string, data: Record<string, any>): Product {
     imageUrl: String(data.imageUrl ?? ""),
     inventorySpeciesId: String(data.inventorySpeciesId ?? ""),
     colors: Array.isArray(data.colorStocks)
-      ? data.colorStocks.filter((color: any) =>
-          color && typeof color.name === "string" &&
-          Number.isInteger(color.quantity) && color.quantity > 0
-        ).map((color: any) => ({
-          name: color.name,
-          hex: COLOR_HEX[color.name] ?? "#D5DDCF",
-          quantity: color.quantity,
-        }))
+      ? data.colorStocks
+          .filter(
+            (color: any) =>
+              color &&
+              typeof color.name === "string" &&
+              Number.isInteger(color.quantity) &&
+              color.quantity > 0
+          )
+          .map((color: any) => ({
+            name: color.name,
+            hex: COLOR_HEX[color.name] ?? "#D5DDCF",
+            quantity: color.quantity,
+          }))
       : [],
   };
 }
+
+// Determine the stock unit based on product category.
 
 const stockUnit = (category: string) => {
   if (category === "Silkworms") return "worms";
   if (category === "Cocoons") return "cocoons";
   return "pcs";
 };
+
+// ======================================================
+// ANIMATION COMPONENTS
+// ======================================================
 
 function FadeIn({
   children,
@@ -123,8 +161,8 @@ function FadeIn({
   );
 }
 
-
 // A gentle letter-by-letter reveal for existing headings.
+
 function LetterReveal({
   text,
   style,
@@ -135,7 +173,9 @@ function LetterReveal({
   delay?: number;
 }) {
   const letters = Array.from(text);
-  const values = useRef(letters.map(() => new Animated.Value(0))).current;
+  const values = useRef(
+    letters.map(() => new Animated.Value(0))
+  ).current;
 
   useEffect(() => {
     const animation = Animated.sequence([
@@ -152,7 +192,9 @@ function LetterReveal({
         )
       ),
     ]);
+
     animation.start();
+
     return () => animation.stop();
   }, [delay, values]);
 
@@ -180,58 +222,96 @@ function LetterReveal({
   );
 }
 
+// ======================================================
+// CUSTOMER SHOPPING SCREEN
+// ======================================================
+
 export default function ShopSilk() {
   const router = useRouter();
   const { totalUnread } = useNotificationCounts("customer");
+
+  // Authentication and shopping state
+
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [savingItem, setSavingItem] = useState(false);
   const [shopNotice, setShopNotice] = useState("");
-  const [showDeliveryCalendar, setShowDeliveryCalendar] = useState(false);
-  const [pendingOrderItem, setPendingOrderItem] = useState<CartItem | null>(null);
+
+  const [showDeliveryCalendar, setShowDeliveryCalendar] =
+    useState(false);
+
+  const [pendingOrderItem, setPendingOrderItem] =
+    useState<CartItem | null>(null);
+
+  // Product catalog state
+
   const [catalog, setCatalog] = useState<Product[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
+
+  // ====================================================
+  // FIRESTORE PRODUCT SUBSCRIPTION
+  // ====================================================
 
   useEffect(() => {
     const published = query(
       collection(db, "products"),
       where("published", "==", true)
     );
-    return onSnapshot(published, snapshot => {
-      const rows = snapshot.docs.map(entry =>
-        fromFirestore(entry.id, entry.data())
-      );
-      setCatalog(rows);
-      setCatalogLoading(false);
-      setCatalogError("");
-    }, error => {
-      console.error("Shop Silk products read failed:", error);
-      setCatalogLoading(false);
-      setCatalogError("Unable to load the shop catalog. Please check your connection or Firestore rules.");
-    });
+
+    return onSnapshot(
+      published,
+      (snapshot) => {
+        const rows = snapshot.docs.map((entry) =>
+          fromFirestore(entry.id, entry.data())
+        );
+
+        setCatalog(rows);
+        setCatalogLoading(false);
+        setCatalogError("");
+      },
+      (error) => {
+        console.error("Shop Silk products read failed:", error);
+        setCatalogLoading(false);
+        setCatalogError(
+          "Unable to load the shop catalog. Please check your connection or Firestore rules."
+        );
+      }
+    );
   }, []);
 
+  // ====================================================
+  // AUTHENTICATION SUBSCRIPTION
+  // ====================================================
 
   useEffect(() => {
-    return onAuthStateChanged(auth, nextUser => {
+    return onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
     });
   }, []);
+
+  // Search and filtering state
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All pieces");
   const [sort, setSort] = useState("featured");
   const [showSort, setShowSort] = useState(false);
 
+  // Product selection state
+
   const [selectedProduct, setSelectedProduct] =
     useState<Product | null>(null);
+
   const [selectedColor, setSelectedColor] = useState("");
   const [quantity, setQuantity] = useState(1);
 
   const [showLoginRequired, setShowLoginRequired] =
     useState(false);
+
+  // ====================================================
+  // PRODUCT CATEGORIES AND FILTERING
+  // ====================================================
 
   const categories = [
     "All pieces",
@@ -261,15 +341,25 @@ export default function ShopSilk() {
     );
   }, [catalog, search, category]);
 
+  // Synchronize selected product with catalog updates.
+
   useEffect(() => {
     if (!selectedProduct) return;
-    const updated = catalog.find(product => product.id === selectedProduct.id);
+
+    const updated = catalog.find(
+      (product) => product.id === selectedProduct.id
+    );
+
     if (!updated || updated.stock <= 0) {
       setSelectedProduct(null);
     } else if (updated !== selectedProduct) {
       setSelectedProduct(updated);
     }
   }, [catalog]);
+
+  // ====================================================
+  // PRODUCT SELECTION HANDLERS
+  // ====================================================
 
   function openProduct(product: Product) {
     setSelectedProduct(product);
@@ -283,8 +373,13 @@ export default function ShopSilk() {
     setQuantity(1);
   }
 
+  // ====================================================
+  // COLOR AND QUANTITY VALIDATION
+  // ====================================================
+
   const needsColor =
-    selectedProduct !== null && selectedProduct.colors.length > 0;
+    selectedProduct !== null &&
+    selectedProduct.colors.length > 0;
 
   const chosenColor = selectedProduct?.colors.find(
     (color) => color.name === selectedColor
@@ -307,47 +402,62 @@ export default function ShopSilk() {
     setQuantity(1);
   }
 
+  // ====================================================
+  // SHOPPING BAG AND DIRECT ORDER ACTIONS
+  // ====================================================
+
   async function handleProductAction(action: "bag" | "order") {
     if (savingItem) return;
+
     if (!selectionValid || !selectedProduct) {
       setShopNotice(
         needsColor && !selectedColor
           ? "Please select an available color first."
           : "Please select a valid quantity."
       );
+
       return;
     }
 
     if (!authReady) return;
+
     if (!user) {
       setShowLoginRequired(true);
       return;
     }
 
     const uid = user.uid;
+
     const item: CartItem = {
       productId: selectedProduct.id,
       name: selectedProduct.name,
       color: selectedColor,
       quantity,
       maxQuantity,
+
       // Preserve the exact product picture for My Bag.
       imageUrl: selectedProduct.imageUrl || "",
     };
 
     setSavingItem(true);
+
     try {
       if (auth.currentUser?.uid !== uid) {
-        throw new Error("Your session changed. Please sign in again.");
+        throw new Error(
+          "Your session changed. Please sign in again."
+        );
       }
 
       if (action === "bag") {
         await addToCart(uid, item);
+
         closeProduct();
+
         router.push("/customer/cart");
       } else {
         // Order Now creates an order for this selected item only.
         // Existing shopping bag items remain in the bag.
+
         setPendingOrderItem(item);
         closeProduct();
         setShowDeliveryCalendar(true);
@@ -363,20 +473,34 @@ export default function ShopSilk() {
     }
   }
 
+  // ====================================================
+  // DELIVERY DATE CONFIRMATION
+  // ====================================================
+
   async function confirmDirectDelivery(date: string) {
     if (!user || !pendingOrderItem || savingItem) return;
+
     setSavingItem(true);
+
     try {
       await createDemoOrder(user.uid, [pendingOrderItem], date);
+
       setShowDeliveryCalendar(false);
       setPendingOrderItem(null);
+
       router.push("/customer/order");
     } catch (reason) {
-      setShopNotice(reason instanceof Error ? reason.message : "Unable to request delivery.");
+      setShopNotice(
+        reason instanceof Error
+          ? reason.message
+          : "Unable to request delivery."
+      );
     } finally {
       setSavingItem(false);
     }
   }
+
+  // Login navigation
 
   function goToLogin() {
     setShowLoginRequired(false);
@@ -384,6 +508,10 @@ export default function ShopSilk() {
 
     router.push("/login");
   }
+
+  // ====================================================
+  // PRODUCT ARTWORK
+  // ====================================================
 
   function productArtwork(product: Product, large = false) {
     let icon: React.ComponentProps<typeof Ionicons>["name"] =
@@ -410,21 +538,25 @@ export default function ShopSilk() {
           <Image
             source={{ uri: product.imageUrl }}
             resizeMode="cover"
-            style={{ width: "100%", height: "100%", borderRadius: 15 }}
+            style={{
+              width: "100%",
+              height: "100%",
+              borderRadius: 15,
+            }}
           />
         ) : (
-        <View
-          style={[
-            styles.artCircle,
-            large && styles.largeArtCircle,
-          ]}
-        >
-          <Ionicons
-            name={icon}
-            size={large ? 67 : 42}
-            color="#699A80"
-          />
-        </View>
+          <View
+            style={[
+              styles.artCircle,
+              large && styles.largeArtCircle,
+            ]}
+          >
+            <Ionicons
+              name={icon}
+              size={large ? 67 : 42}
+              color="#699A80"
+            />
+          </View>
         )}
 
         {product.featured && !large && (
@@ -436,82 +568,113 @@ export default function ShopSilk() {
     );
   }
 
-  function renderProduct({ item, index }: { item: Product; index: number }) {
+  // ====================================================
+  // PRODUCT CARD RENDERING
+  // ====================================================
+
+  function renderProduct({
+    item,
+    index,
+  }: {
+    item: Product;
+    index: number;
+  }) {
     return (
-      <FadeIn delay={260 + (index % 8) * 75} style={{ flex: 1, maxWidth: "49%" }}>
-      <Pressable
-        style={[styles.productCard, { maxWidth: "100%" }]}
-        onPress={() => openProduct(item)}
-        accessibilityRole="button"
+      <FadeIn
+        delay={260 + (index % 8) * 75}
+        style={{ flex: 1, maxWidth: "49%" }}
       >
-        {productArtwork(item)}
+        <Pressable
+          style={[styles.productCard, { maxWidth: "100%" }]}
+          onPress={() => openProduct(item)}
+          accessibilityRole="button"
+        >
+          {productArtwork(item)}
 
-        <View style={styles.productInfo}>
-          <Text style={styles.productCategory}>
-            {item.category.toUpperCase()}
-          </Text>
-
-          <Text style={styles.productName} numberOfLines={2}>
-            {item.name}
-          </Text>
-
-          <View style={styles.productBottom}>
-            <Text style={styles.productStock} numberOfLines={2}>
-              {item.stock} {stockUnit(item.category)} available
+          <View style={styles.productInfo}>
+            <Text style={styles.productCategory}>
+              {item.category.toUpperCase()}
             </Text>
 
-            <View style={styles.addCircle}>
-              <Ionicons name="add" size={19} color="#FFFFFF" />
+            <Text style={styles.productName} numberOfLines={2}>
+              {item.name}
+            </Text>
+
+            <View style={styles.productBottom}>
+              <Text style={styles.productStock} numberOfLines={2}>
+                {item.stock} {stockUnit(item.category)} available
+              </Text>
+
+              <View style={styles.addCircle}>
+                <Ionicons name="add" size={19} color="#FFFFFF" />
+              </View>
             </View>
           </View>
-        </View>
-      </Pressable>
+        </Pressable>
       </FadeIn>
     );
   }
+
+  // ====================================================
+  // MAIN SCREEN INTERFACE
+  // ====================================================
 
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="dark-content" />
 
+      {/* Screen header */}
+
       <FadeIn delay={40}>
-      <View style={styles.header}>
-        <View style={styles.headerBrand}>
-          <View style={styles.brandIcon}>
-            <Ionicons name="leaf-outline" size={22} color={GREEN} />
+        <View style={styles.header}>
+          <View style={styles.headerBrand}>
+            <View style={styles.brandIcon}>
+              <Ionicons name="leaf-outline" size={22} color={GREEN} />
+            </View>
+
+            <View>
+              <LetterReveal
+                text="SilkMart"
+                style={styles.brandName}
+                delay={190}
+              />
+
+              <Text style={styles.brandSubtitle}>
+                VILLANUEVA (DOST-PTRI)
+              </Text>
+            </View>
           </View>
 
-          <View>
-            <LetterReveal text="SilkMart" style={styles.brandName} delay={190} />
-            <Text style={styles.brandSubtitle}>
-              VILLANUEVA (DOST-PTRI)
-            </Text>
+          <View style={styles.headerActions}>
+            <Pressable
+              onPress={() => router.push("/customer/notif-cust")}
+              accessibilityRole="button"
+              accessibilityLabel={
+                totalUnread > 0
+                  ? `Notifications, ${totalUnread} unread`
+                  : "Notifications, no unread updates"
+              }
+              style={styles.notificationBell}
+            >
+              <Ionicons
+                name="notifications-outline"
+                size={24}
+                color={DARK}
+              />
+
+              {totalUnread > 0 && (
+                <View style={styles.notificationBadge}>
+                  <Text style={styles.notificationBadgeText}>
+                    {totalUnread > 99 ? "99+" : totalUnread}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
           </View>
         </View>
-
-        <View style={styles.headerActions}>
-          <Pressable
-            onPress={() => router.push("/customer/notif-cust")}
-            accessibilityRole="button"
-            accessibilityLabel={
-              totalUnread > 0
-                ? `Notifications, ${totalUnread} unread`
-                : "Notifications, no unread updates"
-            }
-            style={styles.notificationBell}
-          >
-            <Ionicons name="notifications-outline" size={24} color={DARK} />
-            {totalUnread > 0 && (
-              <View style={styles.notificationBadge}>
-                <Text style={styles.notificationBadgeText}>
-                  {totalUnread > 99 ? "99+" : totalUnread}
-                </Text>
-              </View>
-            )}
-          </Pressable>
-        </View>
-      </View>
       </FadeIn>
+
+      {/* Product catalog */}
 
       <FlatList
         data={products}
@@ -522,7 +685,11 @@ export default function ShopSilk() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <FadeIn delay={150}>
-            <LetterReveal text="THE COLLECTION" style={styles.eyebrow} delay={260} />
+            <LetterReveal
+              text="THE COLLECTION"
+              style={styles.eyebrow}
+              delay={260}
+            />
 
             <LetterReveal
               text={"Useful beauty,\nwoven slowly."}
@@ -534,6 +701,8 @@ export default function ShopSilk() {
               Pieces for quiet mornings, thoughtful gifting, and
               the everyday rituals in between.
             </Text>
+
+            {/* Search input */}
 
             <View style={styles.searchBox}>
               <Ionicons
@@ -561,6 +730,8 @@ export default function ShopSilk() {
               )}
             </View>
 
+            {/* Product category filters */}
+
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -587,6 +758,8 @@ export default function ShopSilk() {
                 </Pressable>
               ))}
             </ScrollView>
+
+            {/* Sorting and product count */}
 
             <View style={styles.sortRow}>
               <Pressable
@@ -647,44 +820,54 @@ export default function ShopSilk() {
               size={35}
               color={MUTED}
             />
+
             <Text style={styles.emptyTitle}>
-              {catalogLoading ? "Loading products..." : catalogError ? "Shop unavailable" : "No products found"}
+              {catalogLoading
+                ? "Loading products..."
+                : catalogError
+                  ? "Shop unavailable"
+                  : "No products found"}
             </Text>
+
             <Text style={styles.emptyText}>
-              {catalogError || (catalogLoading
-                ? "Retrieving published products from Firestore."
-                : "Try another search or category.")}
+              {catalogError ||
+                (catalogLoading
+                  ? "Retrieving published products from Firestore."
+                  : "Try another search or category.")}
             </Text>
           </View>
         }
         ListFooterComponent={
           <FadeIn delay={360}>
-          <View style={styles.careCard}>
-            <Text style={styles.careEyebrow}>
-              CARE IS PART OF THE CRAFT
-            </Text>
+            <View style={styles.careCard}>
+              <Text style={styles.careEyebrow}>
+                CARE IS PART OF THE CRAFT
+              </Text>
 
-            <LetterReveal
-              text="Keep the softness going."
-              style={styles.careHeading}
-              delay={430}
-            />
+              <LetterReveal
+                text="Keep the softness going."
+                style={styles.careHeading}
+                delay={430}
+              />
 
-            <Text style={styles.careDescription}>
-              Silk likes a gentle life: cool water, a little shade,
-              and time to breathe. Every piece comes with simple
-              care notes from our makers.
-            </Text>
+              <Text style={styles.careDescription}>
+                Silk likes a gentle life: cool water, a little shade,
+                and time to breathe. Every piece comes with simple
+                care notes from our makers.
+              </Text>
 
-            <Text style={styles.footerName}>SilkMart</Text>
-            <Text style={styles.footerDescription}>
-              Naturally raised, locally woven.
-              {"\n"}Villanueva, Misamis Oriental.
-            </Text>
-          </View>
+              <Text style={styles.footerName}>SilkMart</Text>
+
+              <Text style={styles.footerDescription}>
+                Naturally raised, locally woven.
+                {"\n"}Villanueva, Misamis Oriental.
+              </Text>
+            </View>
           </FadeIn>
         }
       />
+
+      {/* Product details modal */}
 
       <Modal
         visible={selectedProduct !== null}
@@ -732,6 +915,8 @@ export default function ShopSilk() {
                   {stockUnit(selectedProduct.category)} available
                 </Text>
 
+                {/* Available color selection */}
+
                 {needsColor && (
                   <View style={styles.colorSection}>
                     <Text style={styles.sectionLabel}>
@@ -748,9 +933,7 @@ export default function ShopSilk() {
                         .map((color) => (
                           <Pressable
                             key={color.name}
-                            onPress={() =>
-                              chooseColor(color.name)
-                            }
+                            onPress={() => chooseColor(color.name)}
                             style={[
                               styles.colorOption,
                               selectedColor === color.name &&
@@ -770,6 +953,7 @@ export default function ShopSilk() {
                               <Text style={styles.colorName}>
                                 {color.name}
                               </Text>
+
                               <Text style={styles.colorStock}>
                                 {color.quantity} pcs
                               </Text>
@@ -794,11 +978,14 @@ export default function ShopSilk() {
                   </View>
                 )}
 
+                {/* Product quantity controls */}
+
                 <View style={styles.quantityRow}>
                   <View>
                     <Text style={styles.sectionLabel}>
                       Quantity
                     </Text>
+
                     <Text style={styles.sectionHint}>
                       {maxQuantity} available
                     </Text>
@@ -828,10 +1015,7 @@ export default function ShopSilk() {
                     <Pressable
                       onPress={() =>
                         setQuantity((value) =>
-                          Math.min(
-                            maxQuantity,
-                            value + 1
-                          )
+                          Math.min(maxQuantity, value + 1)
                         )
                       }
                       disabled={
@@ -849,6 +1033,8 @@ export default function ShopSilk() {
                   </View>
                 </View>
 
+                {/* Shopping bag and order buttons */}
+
                 <View style={styles.modalActions}>
                   <Pressable
                     style={[
@@ -863,6 +1049,7 @@ export default function ShopSilk() {
                       size={19}
                       color="#FFFFFF"
                     />
+
                     <Text style={styles.addBagText}>
                       Add to Bag
                     </Text>
@@ -881,6 +1068,7 @@ export default function ShopSilk() {
                       size={18}
                       color={GREEN}
                     />
+
                     <Text style={styles.orderButtonText}>
                       Order Now
                     </Text>
@@ -892,25 +1080,55 @@ export default function ShopSilk() {
         </View>
       </Modal>
 
+      {/* Delivery date modal */}
+
       <DeliveryDateModal
         visible={showDeliveryCalendar}
         saving={savingItem}
-        onClose={() => { if (!savingItem) { setShowDeliveryCalendar(false); setPendingOrderItem(null); } }}
+        onClose={() => {
+          if (!savingItem) {
+            setShowDeliveryCalendar(false);
+            setPendingOrderItem(null);
+          }
+        }}
         onConfirm={confirmDirectDelivery}
       />
 
-      <Modal visible={shopNotice.length > 0} transparent animationType="fade" onRequestClose={() => setShopNotice("")}>
+      {/* Shopping notice modal */}
+
+      <Modal
+        visible={shopNotice.length > 0}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShopNotice("")}
+      >
         <View style={styles.loginBackdrop}>
           <View style={styles.loginCard}>
-            <View style={styles.loginIconCircle}><Ionicons name="information-circle-outline" size={35} color={GREEN} /></View>
+            <View style={styles.loginIconCircle}>
+              <Ionicons
+                name="information-circle-outline"
+                size={35}
+                color={GREEN}
+              />
+            </View>
+
             <Text style={styles.loginTitle}>SilkMart</Text>
-            <Text style={styles.loginDescription}>{shopNotice}</Text>
-            <Pressable style={styles.loginPrimary} onPress={() => setShopNotice("")}>
+
+            <Text style={styles.loginDescription}>
+              {shopNotice}
+            </Text>
+
+            <Pressable
+              style={styles.loginPrimary}
+              onPress={() => setShopNotice("")}
+            >
               <Text style={styles.loginPrimaryText}>OK</Text>
             </Pressable>
           </View>
         </View>
       </Modal>
+
+      {/* Login required modal */}
 
       <Modal
         visible={showLoginRequired}
@@ -977,12 +1195,22 @@ export default function ShopSilk() {
     </View>
   );
 }
+// ======================================================
+// SCREEN STYLESHEET
+// ======================================================
 
 const styles = StyleSheet.create({
+  // Main screen
+
   screen: {
     flex: 1,
     backgroundColor: CREAM,
   },
+
+  // ====================================================
+  // HEADER AND BRAND STYLES
+  // ====================================================
+
   header: {
     height: 70,
     backgroundColor: "#FFFDF8",
@@ -993,11 +1221,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+
   headerBrand: {
     flexDirection: "row",
     alignItems: "center",
     gap: 9,
   },
+
   brandIcon: {
     width: 36,
     height: 36,
@@ -1007,23 +1237,31 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   brandName: {
     fontFamily: "serif",
     color: DARK,
     fontSize: 23,
     lineHeight: 26,
   },
+
   brandSubtitle: {
     color: MUTED,
     fontSize: 7,
     fontWeight: "700",
     letterSpacing: 1,
   },
+
   headerActions: {
     flexDirection: "row",
     alignItems: "center",
     gap: 21,
   },
+
+  // ====================================================
+  // NOTIFICATION STYLES
+  // ====================================================
+
   notificationBell: {
     width: 39,
     height: 39,
@@ -1031,6 +1269,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     position: "relative",
   },
+
   notificationBadge: {
     position: "absolute",
     top: 0,
@@ -1045,16 +1284,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   notificationBadgeText: {
     color: "#FFFFFF",
     fontSize: 10,
     fontWeight: "700",
   },
+
+  // ====================================================
+  // COLLECTION HEADER STYLES
+  // ====================================================
+
   listContent: {
     paddingHorizontal: 18,
     paddingTop: 28,
     paddingBottom: 18,
   },
+
   eyebrow: {
     color: GREEN,
     fontSize: 10,
@@ -1062,12 +1308,14 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     marginBottom: 9,
   },
+
   heading: {
     fontFamily: "serif",
     fontSize: 37,
     lineHeight: 40,
     color: DARK,
   },
+
   description: {
     color: MUTED,
     fontSize: 12,
@@ -1075,6 +1323,11 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 23,
   },
+
+  // ====================================================
+  // SEARCH INPUT STYLES
+  // ====================================================
+
   searchBox: {
     height: 46,
     borderRadius: 23,
@@ -1086,20 +1339,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 9,
   },
+
   searchInput: {
     flex: 1,
     fontSize: 13,
     color: DARK,
   },
+
+  // ====================================================
+  // CATEGORY FILTER STYLES
+  // ====================================================
+
   categoryScroll: {
     marginTop: 16,
     marginBottom: 16,
     flexGrow: 0,
   },
+
   categoryRow: {
     gap: 7,
     paddingRight: 12,
   },
+
   categoryChip: {
     paddingHorizontal: 15,
     minHeight: 33,
@@ -1107,23 +1368,32 @@ const styles = StyleSheet.create({
     backgroundColor: "#E8EFDF",
     justifyContent: "center",
   },
+
   activeChip: {
     backgroundColor: GREEN,
   },
+
   chipText: {
     color: DARK,
     fontSize: 11,
     fontWeight: "600",
   },
+
   activeChipText: {
     color: "#FFFFFF",
   },
+
+  // ====================================================
+  // SORTING STYLES
+  // ====================================================
+
   sortRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 17,
   },
+
   sortButton: {
     minHeight: 37,
     borderRadius: 19,
@@ -1135,15 +1405,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
+
   sortButtonText: {
     fontSize: 11,
     color: DARK,
     fontWeight: "600",
   },
+
   resultsCount: {
     fontSize: 11,
     color: MUTED,
   },
+
   sortOptions: {
     backgroundColor: "#FFFDF8",
     borderWidth: 1,
@@ -1152,6 +1425,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     padding: 5,
   },
+
   sortOption: {
     paddingVertical: 10,
     paddingHorizontal: 11,
@@ -1159,14 +1433,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+
   sortOptionText: {
     color: DARK,
     fontSize: 12,
   },
+
+  // ====================================================
+  // PRODUCT CARD STYLES
+  // ====================================================
+
   productColumns: {
     gap: 12,
     marginBottom: 12,
   },
+
   productCard: {
     flex: 1,
     minWidth: 0,
@@ -1177,6 +1458,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     overflow: "hidden",
   },
+
   productArtwork: {
     height: 151,
     backgroundColor: "#E7F0E6",
@@ -1184,6 +1466,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     position: "relative",
   },
+
   artCircle: {
     width: 92,
     height: 92,
@@ -1192,6 +1475,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   featuredLabel: {
     position: "absolute",
     left: 8,
@@ -1201,16 +1485,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 5,
   },
+
   featuredText: {
     fontSize: 8,
     fontWeight: "700",
     color: GREEN,
     letterSpacing: 0.7,
   },
+
   productInfo: {
     padding: 10,
     minHeight: 129,
   },
+
   productCategory: {
     fontSize: 8,
     fontWeight: "700",
@@ -1218,12 +1505,14 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     marginBottom: 7,
   },
+
   productName: {
     fontSize: 12,
     fontWeight: "700",
     color: DARK,
     minHeight: 32,
   },
+
   productBottom: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -1231,11 +1520,13 @@ const styles = StyleSheet.create({
     marginTop: 10,
     gap: 4,
   },
+
   productStock: {
     fontSize: 9,
     color: MUTED,
     flex: 1,
   },
+
   addCircle: {
     width: 26,
     height: 26,
@@ -1244,21 +1535,33 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
+  // ====================================================
+  // EMPTY AND LOADING STATE STYLES
+  // ====================================================
+
   emptyState: {
     alignItems: "center",
     paddingVertical: 45,
   },
+
   emptyTitle: {
     marginTop: 12,
     fontSize: 16,
     color: DARK,
     fontWeight: "700",
   },
+
   emptyText: {
     marginTop: 6,
     fontSize: 12,
     color: MUTED,
   },
+
+  // ====================================================
+  // PRODUCT CARE AND FOOTER STYLES
+  // ====================================================
+
   careCard: {
     marginTop: 27,
     marginBottom: 15,
@@ -1266,12 +1569,14 @@ const styles = StyleSheet.create({
     padding: 23,
     backgroundColor: "#E2EDD7",
   },
+
   careEyebrow: {
     fontSize: 9,
     color: GREEN,
     fontWeight: "700",
     letterSpacing: 1.4,
   },
+
   careHeading: {
     fontFamily: "serif",
     fontSize: 30,
@@ -1279,23 +1584,31 @@ const styles = StyleSheet.create({
     color: DARK,
     marginTop: 12,
   },
+
   careDescription: {
     fontSize: 12,
     lineHeight: 20,
     color: MUTED,
     marginTop: 12,
   },
+
   footerName: {
     fontFamily: "serif",
     fontSize: 21,
     color: GREEN,
     marginTop: 25,
   },
+
   footerDescription: {
     fontSize: 11,
     color: MUTED,
     lineHeight: 18,
   },
+
+  // ====================================================
+  // BOTTOM NAVIGATION STYLES
+  // ====================================================
+
   bottomNav: {
     height: 63,
     flexDirection: "row",
@@ -1305,25 +1618,34 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
     alignItems: "center",
   },
+
   navItem: {
     flex: 1,
     alignItems: "center",
     gap: 4,
   },
+
   activeNavText: {
     color: GREEN,
     fontSize: 10,
     fontWeight: "700",
   },
+
   navText: {
     color: MUTED,
     fontSize: 10,
   },
+
+  // ====================================================
+  // PRODUCT DETAILS MODAL STYLES
+  // ====================================================
+
   modalBackdrop: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.42)",
     justifyContent: "flex-end",
   },
+
   productModal: {
     height: "89%",
     backgroundColor: CREAM,
@@ -1331,6 +1653,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 23,
     overflow: "hidden",
   },
+
   modalTop: {
     flexDirection: "row",
     alignItems: "center",
@@ -1340,66 +1663,83 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: BORDER,
   },
+
   modalTopTitle: {
     color: DARK,
     fontSize: 15,
     fontWeight: "700",
   },
+
   modalContent: {
     padding: 20,
     paddingBottom: 40,
   },
+
   largeArtwork: {
     height: 205,
     borderRadius: 17,
     marginBottom: 19,
   },
+
   largeArtCircle: {
     width: 140,
     height: 140,
     borderRadius: 70,
   },
+
   modalCategory: {
     color: GREEN,
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 1.5,
   },
+
   modalProductName: {
     color: DARK,
     fontFamily: "serif",
     fontSize: 29,
     marginTop: 7,
   },
+
   modalDescription: {
     fontSize: 13,
     lineHeight: 21,
     color: MUTED,
     marginTop: 14,
   },
+
   modalStock: {
     color: GREEN,
     fontWeight: "600",
     fontSize: 11,
     marginTop: 12,
   },
+
+  // ====================================================
+  // PRODUCT COLOR SELECTION STYLES
+  // ====================================================
+
   colorSection: {
     marginTop: 23,
   },
+
   sectionLabel: {
     color: DARK,
     fontSize: 13,
     fontWeight: "700",
   },
+
   sectionHint: {
     fontSize: 11,
     color: MUTED,
     marginTop: 5,
   },
+
   colorList: {
     marginTop: 12,
     gap: 8,
   },
+
   colorOption: {
     minHeight: 50,
     flexDirection: "row",
@@ -1411,10 +1751,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     gap: 10,
   },
+
   selectedColorOption: {
     borderColor: GREEN,
     backgroundColor: "#E8F0E7",
   },
+
   colorSwatch: {
     width: 26,
     height: 26,
@@ -1422,24 +1764,33 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#C9D8CC",
   },
+
   colorInfo: {
     flex: 1,
   },
+
   colorName: {
     fontSize: 12,
     fontWeight: "600",
     color: DARK,
   },
+
   colorStock: {
     fontSize: 10,
     color: MUTED,
     marginTop: 3,
   },
+
   colorReminder: {
     fontSize: 11,
     color: MUTED,
     marginTop: 10,
   },
+
+  // ====================================================
+  // PRODUCT QUANTITY STYLES
+  // ====================================================
+
   quantityRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1447,6 +1798,7 @@ const styles = StyleSheet.create({
     marginTop: 25,
     marginBottom: 25,
   },
+
   quantityControl: {
     flexDirection: "row",
     alignItems: "center",
@@ -1455,18 +1807,26 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#FFFDF8",
   },
+
   quantityButton: {
     padding: 11,
   },
+
   quantityValue: {
     minWidth: 30,
     textAlign: "center",
     color: DARK,
     fontWeight: "700",
   },
+
+  // ====================================================
+  // SHOPPING BAG AND ORDER BUTTON STYLES
+  // ====================================================
+
   modalActions: {
     gap: 10,
   },
+
   addBagButton: {
     backgroundColor: GREEN,
     minHeight: 49,
@@ -1476,11 +1836,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 9,
   },
+
   addBagText: {
     color: "#FFFFFF",
     fontWeight: "700",
     fontSize: 13,
   },
+
   orderButton: {
     minHeight: 49,
     borderRadius: 26,
@@ -1491,32 +1853,42 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 9,
   },
+
   orderButtonText: {
     color: GREEN,
     fontWeight: "700",
     fontSize: 13,
   },
+
   disabledButton: {
     opacity: 0.5,
   },
+
+  // ====================================================
+  // LOGIN AND SHOPPING NOTICE MODAL STYLES
+  // ====================================================
+
   loginBackdrop: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center",
     paddingHorizontal: 25,
   },
+
   loginCard: {
     backgroundColor: CREAM,
     borderRadius: 22,
     padding: 24,
     alignItems: "center",
   },
+
   loginClose: {
     position: "absolute",
     right: 17,
     top: 15,
     padding: 4,
   },
+
   loginIconCircle: {
     height: 83,
     width: 83,
@@ -1526,12 +1898,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 16,
   },
+
   loginTitle: {
     fontFamily: "serif",
     color: DARK,
     fontSize: 26,
     marginTop: 18,
   },
+
   loginDescription: {
     color: MUTED,
     fontSize: 12,
@@ -1540,6 +1914,7 @@ const styles = StyleSheet.create({
     marginTop: 11,
     marginBottom: 23,
   },
+
   loginPrimary: {
     minHeight: 48,
     backgroundColor: GREEN,
@@ -1548,15 +1923,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   loginPrimaryText: {
     color: "#FFFFFF",
     fontSize: 13,
     fontWeight: "700",
   },
+
   cancelButton: {
     paddingTop: 20,
     paddingBottom: 4,
   },
+
   cancelText: {
     color: GREEN,
     fontSize: 12,

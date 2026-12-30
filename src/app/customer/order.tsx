@@ -1,3 +1,7 @@
+// ======================================================
+// IMPORTS
+// ======================================================
+
 import React, {
   useCallback,
   useEffect,
@@ -45,9 +49,9 @@ import {
   type DemoOrder,
 } from "../../lib/customerOrders";
 
-// =====================================
-// COLORS
-// =====================================
+// ======================================================
+// THEME CONSTANTS
+// ======================================================
 
 const GREEN = "#235F45";
 const DARK = "#173B2C";
@@ -56,9 +60,9 @@ const CREAM = "#FAF9F1";
 const SURFACE = "#FFFDF8";
 const LINE = "#D5DDCF";
 
-// =====================================
-// FILTERS
-// =====================================
+// ======================================================
+// ORDER FILTER TYPES AND OPTIONS
+// ======================================================
 
 type Filter =
   | "All"
@@ -75,9 +79,9 @@ const filters: Filter[] = [
   "Completed",
 ];
 
-// =====================================
-// HELPERS
-// =====================================
+// ======================================================
+// DELIVERY DATE FORMATTING
+// ======================================================
 
 function displayDate(value?: string): string {
   if (!value) return "Not scheduled";
@@ -106,6 +110,10 @@ function displayDate(value?: string): string {
   return value;
 }
 
+// ======================================================
+// ORDER DATE AND TIME FORMATTING
+// ======================================================
+
 function orderDate(value: string): string {
   if (!value) return "Date unavailable";
 
@@ -123,6 +131,10 @@ function orderDate(value: string): string {
     minute: "2-digit",
   });
 }
+
+// ======================================================
+// ORDER FILTERING HELPER
+// ======================================================
 
 function orderMatchesFilter(
   order: DemoOrder,
@@ -145,6 +157,10 @@ function orderMatchesFilter(
 
   return order.status === filter;
 }
+
+// ======================================================
+// ORDER STATUS COLOR HELPER
+// ======================================================
 
 function statusColors(status: string) {
   if (status === "Confirmed") {
@@ -177,9 +193,9 @@ function statusColors(status: string) {
   };
 }
 
-// =====================================
-// ANIMATION
-// =====================================
+// ======================================================
+// FADE-UP ANIMATION COMPONENT
+// ======================================================
 
 function FadeUp({
   children,
@@ -205,6 +221,7 @@ function FadeUp({
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
+
       Animated.timing(translateY, {
         toValue: 0,
         delay,
@@ -231,9 +248,9 @@ function FadeUp({
   );
 }
 
-// =====================================
-// PRODUCT IMAGE
-// =====================================
+// ======================================================
+// PRODUCT IMAGE COMPONENT
+// ======================================================
 
 function ProductPhoto({
   uri,
@@ -243,6 +260,8 @@ function ProductPhoto({
   name: string;
 }) {
   const [failed, setFailed] = useState(false);
+
+  // Reset the image error when the URI changes.
 
   useEffect(() => {
     setFailed(false);
@@ -269,18 +288,26 @@ function ProductPhoto({
   );
 }
 
-// =====================================
-// MAIN SCREEN
-// =====================================
+// ======================================================
+// MAIN CUSTOMER ORDERS SCREEN
+// ======================================================
 
 export default function OrdersScreen() {
   const router = useRouter();
+
+  // ====================================================
+  // AUTHENTICATION STATE
+  // ====================================================
 
   const [user, setUser] =
     useState<User | null>(auth.currentUser);
 
   const [authReady, setAuthReady] =
     useState(false);
+
+  // ====================================================
+  // ORDER HISTORY STATE
+  // ====================================================
 
   const [filter, setFilter] =
     useState<Filter>("All");
@@ -291,97 +318,175 @@ export default function OrdersScreen() {
   const [productImages, setProductImages] =
     useState<Record<string, string>>({});
 
+  // ====================================================
+  // LOADING AND ERROR STATE
+  // ====================================================
+
   const [loading, setLoading] =
     useState(true);
 
   const [error, setError] =
     useState("");
 
+  // ====================================================
+  // ORDER DELETION STATE
+  // ====================================================
+
   const [orderToDelete, setOrderToDelete] =
     useState<DemoOrder | null>(null);
-  const [deleteBusy, setDeleteBusy] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
+
+  const [deleteBusy, setDeleteBusy] =
+    useState(false);
+
+  const [deleteError, setDeleteError] =
+    useState("");
+
+  // ====================================================
+  // REQUEST ORDER DELETION
+  // ====================================================
 
   function requestOrderDeletion(order: DemoOrder) {
-    if (order.status !== "Confirmed" && order.status !== "Rejected") {
+    if (
+      order.status !== "Confirmed" &&
+      order.status !== "Rejected"
+    ) {
       return;
     }
+
     setDeleteError("");
     setOrderToDelete(order);
   }
 
+  // ====================================================
+  // CONFIRM AND PROCESS ORDER DELETION
+  // ====================================================
+
   async function confirmOrderDeletion() {
     const selected = orderToDelete;
     const uid = user?.uid;
+
     if (!selected || !uid || deleteBusy) return;
 
     setDeleteBusy(true);
     setDeleteError("");
 
     try {
+      // Validate the current authentication session.
+
       if (auth.currentUser?.uid !== uid) {
-        throw new Error("Your session has changed. Please sign in again.");
+        throw new Error(
+          "Your session has changed. Please sign in again."
+        );
       }
 
-      const orderRef = doc(db, "orders", selected.id);
+      // Retrieve the selected Firestore order.
+
+      const orderRef = doc(
+        db,
+        "orders",
+        selected.id
+      );
+
       const snapshot = await getDoc(orderRef);
+
       if (!snapshot.exists()) {
-        throw new Error("This order does not exist in Firestore. Older device-only orders cannot be deleted using this action.");
+        throw new Error(
+          "This order does not exist in Firestore. Older device-only orders cannot be deleted using this action."
+        );
       }
+
       const data = snapshot.data();
+
+      // Verify order ownership.
+
       if (data.customerUid !== uid) {
-        throw new Error("You can only delete your own orders.");
+        throw new Error(
+          "You can only delete your own orders."
+        );
       }
-      if (data.status !== "Confirmed" && data.status !== "Rejected") {
-        throw new Error("Only Confirmed or Rejected orders can be deleted.");
+
+      // Verify that the order status permits deletion.
+
+      if (
+        data.status !== "Confirmed" &&
+        data.status !== "Rejected"
+      ) {
+        throw new Error(
+          "Only Confirmed or Rejected orders can be deleted."
+        );
       }
+
       if (auth.currentUser?.uid !== uid) {
-        throw new Error("Your session has changed. Please sign in again.");
+        throw new Error(
+          "Your session has changed. Please sign in again."
+        );
       }
 
       // The security rules independently enforce ownership and status.
+
       await deleteDoc(orderRef);
 
       // An older AsyncStorage copy with the same ID must not reappear.
       // Firestore is the authoritative record; a local cleanup failure
       // is reported but must not undo a successful Firestore deletion.
+
       try {
         const key = `silkmart:demo-orders:${uid}`;
+
         const raw = await AsyncStorage.getItem(key);
+
         if (raw) {
           const parsed: unknown = JSON.parse(raw);
+
           if (Array.isArray(parsed)) {
             await AsyncStorage.setItem(
               key,
-              JSON.stringify(parsed.filter(entry =>
-                !entry || typeof entry !== "object" ||
-                (entry as { id?: unknown }).id !== selected.id
-              ))
+              JSON.stringify(
+                parsed.filter(
+                  (entry) =>
+                    !entry ||
+                    typeof entry !== "object" ||
+                    (entry as { id?: unknown }).id !== selected.id
+                )
+              )
             );
           }
         }
       } catch (cacheError) {
-        console.warn("Order deleted, but local legacy cache cleanup failed:", cacheError);
+        console.warn(
+          "Order deleted, but local legacy cache cleanup failed:",
+          cacheError
+        );
       }
 
-      setOrders(current => current.filter(order => order.id !== selected.id));
+      // Remove the deleted order from the displayed history.
+
+      setOrders((current) =>
+        current.filter(
+          (order) => order.id !== selected.id
+        )
+      );
+
       setOrderToDelete(null);
     } catch (reason) {
-      setDeleteError(reason instanceof Error ? reason.message : "Unable to delete this order.");
+      setDeleteError(
+        reason instanceof Error
+          ? reason.message
+          : "Unable to delete this order."
+      );
     } finally {
       setDeleteBusy(false);
     }
   }
 
-
-  // =====================================
-  // AUTHENTICATION
-  // =====================================
+  // ====================================================
+  // AUTHENTICATION SUBSCRIPTION
+  // ====================================================
 
   useEffect(() => {
     return onAuthStateChanged(
       auth,
-      nextUser => {
+      (nextUser) => {
         setUser(nextUser);
         setAuthReady(true);
         setOrders([]);
@@ -391,9 +496,9 @@ export default function OrdersScreen() {
     );
   }, []);
 
-  // =====================================
-  // LIVE ORDER UPDATES
-  // =====================================
+  // ====================================================
+  // LIVE CUSTOMER ORDER UPDATES
+  // ====================================================
 
   useFocusEffect(
     useCallback(() => {
@@ -403,6 +508,7 @@ export default function OrdersScreen() {
       if (!authReady || !user) {
         setLoading(false);
         setOrders([]);
+
         return () => {
           active = false;
         };
@@ -412,6 +518,8 @@ export default function OrdersScreen() {
 
       setLoading(true);
       setError("");
+
+      // Load the customer's order history.
 
       async function loadOrders() {
         const request = ++requestNumber;
@@ -441,9 +549,9 @@ export default function OrdersScreen() {
 
           const ids = Array.from(
             new Set(
-              saved.flatMap(order =>
+              saved.flatMap((order) =>
                 (order.items ?? [])
-                  .map(item => item.productId)
+                  .map((item) => item.productId)
                   .filter(Boolean)
               )
             )
@@ -453,7 +561,7 @@ export default function OrdersScreen() {
             {};
 
           await Promise.all(
-            ids.map(async productId => {
+            ids.map(async (productId) => {
               try {
                 const snapshot = await getDoc(
                   doc(
@@ -482,6 +590,8 @@ export default function OrdersScreen() {
               }
             })
           );
+
+          // Update product images for the current request.
 
           if (
             active &&
@@ -528,7 +638,7 @@ export default function OrdersScreen() {
             void loadOrders();
           }
         },
-        reason => {
+        (reason) => {
           if (!active) return;
 
           setLoading(false);
@@ -541,6 +651,8 @@ export default function OrdersScreen() {
         }
       );
 
+      // Remove the Firestore listener when leaving the screen.
+
       return () => {
         active = false;
         unsubscribe();
@@ -548,28 +660,27 @@ export default function OrdersScreen() {
     }, [user, authReady])
   );
 
-  // =====================================
+  // ====================================================
   // FILTER ORDER HISTORY
-  // =====================================
+  // ====================================================
 
-  const visibleOrders = orders.filter(order =>
+  const visibleOrders = orders.filter((order) =>
     orderMatchesFilter(order, filter)
   );
 
   const completedCount = orders.filter(
-    order =>
+    (order) =>
       order.deliveryStatus === "Delivered"
   ).length;
-
-  // =====================================
-  // RENDER
-  // =====================================
+  // ====================================================
+  // MAIN SCREEN INTERFACE
+  // ====================================================
 
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="dark-content" />
 
-      {/* HEADER */}
+      {/* Screen header and back navigation */}
 
       <View style={styles.header}>
         <Pressable
@@ -596,7 +707,7 @@ export default function OrdersScreen() {
       <ScrollView
         contentContainerStyle={styles.content}
       >
-        {/* PAGE HEADING */}
+        {/* Order history introduction */}
 
         <FadeUp delay={100}>
           <Text style={styles.eyebrow}>
@@ -614,7 +725,7 @@ export default function OrdersScreen() {
           </Text>
         </FadeUp>
 
-        {/* FILTERS */}
+        {/* Order status filter controls */}
 
         <FadeUp delay={200}>
           <ScrollView
@@ -622,7 +733,7 @@ export default function OrdersScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.filters}
           >
-            {filters.map(item => {
+            {filters.map((item) => {
               const active = filter === item;
 
               const count =
@@ -630,7 +741,7 @@ export default function OrdersScreen() {
                   ? orders.length
                   : item === "Completed"
                     ? completedCount
-                    : orders.filter(order =>
+                    : orders.filter((order) =>
                         orderMatchesFilter(
                           order,
                           item
@@ -667,7 +778,7 @@ export default function OrdersScreen() {
           </ScrollView>
         </FadeUp>
 
-        {/* INFORMATION */}
+        {/* Delivery schedule information */}
 
         <FadeUp delay={280}>
           <View style={styles.tip}>
@@ -687,7 +798,7 @@ export default function OrdersScreen() {
           </View>
         </FadeUp>
 
-        {/* LOADING */}
+        {/* Authentication and order loading state */}
 
         {!authReady || loading ? (
           <ActivityIndicator
@@ -697,6 +808,8 @@ export default function OrdersScreen() {
           />
         ) : !user ? (
           <FadeUp delay={320}>
+            {/* Login required state */}
+
             <View style={styles.emptyCard}>
               <View style={styles.iconCircle}>
                 <Ionicons
@@ -735,6 +848,8 @@ export default function OrdersScreen() {
           </FadeUp>
         ) : visibleOrders.length === 0 ? (
           <FadeUp delay={320}>
+            {/* Empty order history or loading error */}
+
             <View style={styles.emptyCard}>
               <View style={styles.iconCircle}>
                 <Ionicons
@@ -782,6 +897,8 @@ export default function OrdersScreen() {
           </FadeUp>
         ) : (
           visibleOrders.map((order, index) => {
+            // Determine the displayed order status.
+
             const delivered =
               order.deliveryStatus ===
               "Delivered";
@@ -802,7 +919,7 @@ export default function OrdersScreen() {
                 }
               >
                 <View style={styles.orderCard}>
-                  {/* ORDER HEADER */}
+                  {/* Order identification and creation date */}
 
                   <View style={styles.orderHead}>
                     <View
@@ -824,45 +941,57 @@ export default function OrdersScreen() {
                       </Text>
                     </View>
 
+                    {/* Order deletion and status controls */}
+
                     <View style={styles.orderActions}>
-                      {(order.status === "Confirmed" || order.status === "Rejected") && (
+                      {(order.status === "Confirmed" ||
+                        order.status === "Rejected") && (
                         <Pressable
                           accessibilityRole="button"
                           accessibilityLabel={`Permanently delete order ${order.id}`}
-                          onPress={() => requestOrderDeletion(order)}
+                          onPress={() =>
+                            requestOrderDeletion(order)
+                          }
                           style={({ pressed }) => [
                             styles.deleteIconButton,
-                            pressed && { opacity: 0.6 },
+                            pressed && {
+                              opacity: 0.6,
+                            },
                           ]}
                         >
-                          <Ionicons name="trash-outline" size={17} color="#B34D4D" />
+                          <Ionicons
+                            name="trash-outline"
+                            size={17}
+                            color="#B34D4D"
+                          />
                         </Pressable>
                       )}
-                    <View
-                      style={[
-                        styles.statusPill,
-                        {
-                          backgroundColor:
-                            colors.backgroundColor,
-                        },
-                      ]}
-                    >
-                      <Text
+
+                      <View
                         style={[
-                          styles.statusText,
+                          styles.statusPill,
                           {
-                            color:
-                              colors.color,
+                            backgroundColor:
+                              colors.backgroundColor,
                           },
                         ]}
                       >
-                        {currentStatus}
-                      </Text>
-                    </View>
+                        <Text
+                          style={[
+                            styles.statusText,
+                            {
+                              color:
+                                colors.color,
+                            },
+                          ]}
+                        >
+                          {currentStatus}
+                        </Text>
+                      </View>
                     </View>
                   </View>
 
-                  {/* PRODUCTS */}
+                  {/* Products included in the order */}
 
                   {(order.items ?? []).map(
                     (item, itemIndex) => (
@@ -906,7 +1035,7 @@ export default function OrdersScreen() {
                     )
                   )}
 
-                  {/* DELIVERY INFORMATION */}
+                  {/* Delivery information section */}
 
                   <View
                     style={styles.deliverySection}
@@ -926,6 +1055,8 @@ export default function OrdersScreen() {
                         Delivery Information
                       </Text>
                     </View>
+
+                    {/* Customer preferred delivery date */}
 
                     <View
                       style={styles.detailRow}
@@ -947,6 +1078,8 @@ export default function OrdersScreen() {
                       </Text>
                     </View>
 
+                    {/* Staff confirmed delivery date */}
+
                     <View
                       style={styles.detailRow}
                     >
@@ -964,6 +1097,8 @@ export default function OrdersScreen() {
                         )}
                       </Text>
                     </View>
+
+                    {/* Current delivery status */}
 
                     <View
                       style={styles.detailRow}
@@ -988,7 +1123,7 @@ export default function OrdersScreen() {
                     </View>
                   </View>
 
-                  {/* NOTIFICATIONS LINK */}
+                  {/* Notifications and messages navigation */}
 
                   <Pressable
                     onPress={() =>
@@ -1027,6 +1162,8 @@ export default function OrdersScreen() {
           })
         )}
 
+        {/* Order synchronization error message */}
+
         {!!error && orders.length > 0 && (
           <Text style={styles.error}>
             {error}
@@ -1034,37 +1171,81 @@ export default function OrdersScreen() {
         )}
       </ScrollView>
 
+      {/* Order deletion confirmation modal */}
+
       <Modal
         visible={!!orderToDelete}
         transparent
         animationType="fade"
-        onRequestClose={() => { if (!deleteBusy) setOrderToDelete(null); }}
+        onRequestClose={() => {
+          if (!deleteBusy) {
+            setOrderToDelete(null);
+          }
+        }}
       >
         <View style={styles.deleteOverlay}>
           <View style={styles.deleteDialog}>
-            <Ionicons name="trash-outline" color="#B34D4D" size={26} />
-            <Text style={styles.deleteTitle}>Delete order permanently?</Text>
+            <Ionicons
+              name="trash-outline"
+              color="#B34D4D"
+              size={26}
+            />
+
+            <Text style={styles.deleteTitle}>
+              Delete order permanently?
+            </Text>
+
             <Text style={styles.deleteDescription}>
               Only order #{orderToDelete?.id} will be deleted from the Firestore orders collection. This cannot be undone and may affect delivery management. Existing chat subcollection documents are not automatically deleted.
             </Text>
-            {!!deleteError && <Text style={styles.deleteErrorText}>{deleteError}</Text>}
+
+            {/* Deletion error message */}
+
+            {!!deleteError && (
+              <Text style={styles.deleteErrorText}>
+                {deleteError}
+              </Text>
+            )}
+
             <View style={styles.deleteButtons}>
+              {/* Cancel order deletion */}
+
               <Pressable
                 disabled={deleteBusy}
-                onPress={() => { setOrderToDelete(null); setDeleteError(""); }}
+                onPress={() => {
+                  setOrderToDelete(null);
+                  setDeleteError("");
+                }}
                 style={styles.cancelDeleteButton}
               >
-                <Text style={styles.cancelDeleteText}>Cancel</Text>
+                <Text style={styles.cancelDeleteText}>
+                  Cancel
+                </Text>
               </Pressable>
+
+              {/* Confirm permanent order deletion */}
+
               <Pressable
                 disabled={deleteBusy}
-                onPress={() => void confirmOrderDeletion()}
-                style={[styles.confirmDeleteButton, deleteBusy && { opacity: 0.6 }]}
+                onPress={() =>
+                  void confirmOrderDeletion()
+                }
+                style={[
+                  styles.confirmDeleteButton,
+                  deleteBusy && {
+                    opacity: 0.6,
+                  },
+                ]}
               >
                 {deleteBusy ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
+                  <ActivityIndicator
+                    color="#FFFFFF"
+                    size="small"
+                  />
                 ) : (
-                  <Text style={styles.confirmDeleteText}>Delete</Text>
+                  <Text style={styles.confirmDeleteText}>
+                    Delete
+                  </Text>
                 )}
               </Pressable>
             </View>
@@ -1075,15 +1256,23 @@ export default function OrdersScreen() {
   );
 }
 
-// =====================================
-// STYLES
-// =====================================
+// ======================================================
+// SCREEN STYLESHEET
+// ======================================================
 
 const styles = StyleSheet.create({
+  // ====================================================
+  // MAIN SCREEN STYLES
+  // ====================================================
+
   screen: {
     flex: 1,
     backgroundColor: CREAM,
   },
+
+  // ====================================================
+  // HEADER AND BACK NAVIGATION STYLES
+  // ====================================================
 
   header: {
     height: 68,
@@ -1107,6 +1296,10 @@ const styles = StyleSheet.create({
     fontSize: 23,
     color: DARK,
   },
+
+  // ====================================================
+  // CONTENT AND PAGE INTRODUCTION STYLES
+  // ====================================================
 
   content: {
     padding: 22,
@@ -1135,6 +1328,10 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 
+  // ====================================================
+  // ORDER STATUS FILTER STYLES
+  // ====================================================
+
   filters: {
     flexDirection: "row",
     gap: 8,
@@ -1162,6 +1359,10 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
 
+  // ====================================================
+  // DELIVERY INFORMATION TIP STYLES
+  // ====================================================
+
   tip: {
     padding: 14,
     backgroundColor: "#EAF2E8",
@@ -1179,6 +1380,10 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: MUTED,
   },
+
+  // ====================================================
+  // EMPTY ORDER AND LOGIN REQUIRED STYLES
+  // ====================================================
 
   emptyCard: {
     marginTop: 10,
@@ -1217,6 +1422,10 @@ const styles = StyleSheet.create({
     marginBottom: 25,
   },
 
+  // ====================================================
+  // PRIMARY BUTTON STYLES
+  // ====================================================
+
   button: {
     backgroundColor: GREEN,
     height: 49,
@@ -1233,6 +1442,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
   },
+
+  // ====================================================
+  // ORDER CARD AND HEADER STYLES
+  // ====================================================
 
   orderCard: {
     borderRadius: 18,
@@ -1257,6 +1470,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 7,
   },
+
+  // ====================================================
+  // ORDER DELETION BUTTON STYLES
+  // ====================================================
+
   deleteIconButton: {
     width: 34,
     height: 34,
@@ -1265,6 +1483,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
+  // ====================================================
+  // ORDER DELETION MODAL STYLES
+  // ====================================================
+
   deleteOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.55)",
@@ -1272,6 +1495,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 24,
   },
+
   deleteDialog: {
     width: "100%",
     maxWidth: 390,
@@ -1280,24 +1504,29 @@ const styles = StyleSheet.create({
     padding: 21,
     gap: 14,
   },
+
   deleteTitle: {
     color: DARK,
     fontSize: 18,
     fontWeight: "700",
   },
+
   deleteDescription: {
     color: MUTED,
     fontSize: 12,
     lineHeight: 19,
   },
+
   deleteErrorText: {
     color: "#B34D4D",
     fontSize: 12,
   },
+
   deleteButtons: {
     flexDirection: "row",
     gap: 10,
   },
+
   cancelDeleteButton: {
     flex: 1,
     borderRadius: 10,
@@ -1306,6 +1535,7 @@ const styles = StyleSheet.create({
     padding: 13,
     alignItems: "center",
   },
+
   confirmDeleteButton: {
     flex: 1,
     borderRadius: 10,
@@ -1314,8 +1544,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  cancelDeleteText: { color: DARK, fontWeight: "600" },
-  confirmDeleteText: { color: "#FFFFFF", fontWeight: "700" },
+
+  cancelDeleteText: {
+    color: DARK,
+    fontWeight: "600",
+  },
+
+  confirmDeleteText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+  },
+
+  // ====================================================
+  // ORDER IDENTIFICATION AND STATUS STYLES
+  // ====================================================
 
   orderId: {
     color: DARK,
@@ -1339,6 +1581,10 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 10,
   },
+
+  // ====================================================
+  // ORDER PRODUCT LIST STYLES
+  // ====================================================
 
   itemRow: {
     flexDirection: "row",
@@ -1373,6 +1619,10 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 4,
   },
+
+  // ====================================================
+  // DELIVERY INFORMATION SECTION STYLES
+  // ====================================================
 
   deliverySection: {
     borderTopWidth: 1,
@@ -1417,6 +1667,10 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
 
+  // ====================================================
+  // NOTIFICATIONS AND MESSAGES BUTTON STYLES
+  // ====================================================
+
   messageButton: {
     backgroundColor: "#EAF2E8",
     borderRadius: 12,
@@ -1434,6 +1688,10 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: GREEN,
   },
+
+  // ====================================================
+  // ERROR MESSAGE STYLES
+  // ====================================================
 
   error: {
     color: "#A43F3F",

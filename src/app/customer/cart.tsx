@@ -1,3 +1,7 @@
+// ======================================================
+// IMPORTS
+// ======================================================
+
 import React, {
   useCallback,
   useEffect,
@@ -34,18 +38,18 @@ import {
 import { createDemoOrder } from "../../lib/customerOrders";
 import DeliveryDateModal from "../../components/DeliveryDateModal";
 
-// =====================================
-// COLORS
-// =====================================
+// ======================================================
+// THEME CONSTANTS
+// ======================================================
 
 const GREEN = "#235F45";
 const DARK = "#173B2C";
 const MUTED = "#627C6E";
 const CREAM = "#FAF9F1";
 
-// =====================================
-// ANIMATION
-// =====================================
+// ======================================================
+// FADE-UP ANIMATION COMPONENT
+// ======================================================
 
 function FadeUp({
   children,
@@ -98,9 +102,9 @@ function FadeUp({
   );
 }
 
-// =====================================
-// PRODUCT IMAGE
-// =====================================
+// ======================================================
+// PRODUCT IMAGE COMPONENT
+// ======================================================
 
 function ProductPhoto({
   imageUrl,
@@ -110,6 +114,8 @@ function ProductPhoto({
   name: string;
 }) {
   const [failed, setFailed] = useState(false);
+
+  // Reset the image error when the image URL changes.
 
   useEffect(() => {
     setFailed(false);
@@ -136,12 +142,16 @@ function ProductPhoto({
   );
 }
 
-// =====================================
-// MAIN CART SCREEN
-// =====================================
+// ======================================================
+// MAIN CUSTOMER CART SCREEN
+// ======================================================
 
 export default function CartScreen() {
   const router = useRouter();
+
+  // ====================================================
+  // AUTHENTICATION STATE
+  // ====================================================
 
   const [user, setUser] =
     useState<User | null>(null);
@@ -149,11 +159,17 @@ export default function CartScreen() {
   const [authReady, setAuthReady] =
     useState(false);
 
+  // ====================================================
+  // SHOPPING CART STATE
+  // ====================================================
+
   const [items, setItems] =
     useState<CartItem[]>([]);
 
   const [productImages, setProductImages] =
     useState<Record<string, string>>({});
+
+  // Loading, error, and saving state
 
   const [loading, setLoading] =
     useState(true);
@@ -164,17 +180,19 @@ export default function CartScreen() {
   const [saving, setSaving] =
     useState(false);
 
+  // Delivery calendar visibility
+
   const [
     showDeliveryCalendar,
     setShowDeliveryCalendar,
   ] = useState(false);
 
-  // =====================================
-  // AUTHENTICATION
-  // =====================================
+  // ====================================================
+  // AUTHENTICATION SUBSCRIPTION
+  // ====================================================
 
   useEffect(() => {
-    return onAuthStateChanged(auth, next => {
+    return onAuthStateChanged(auth, (next) => {
       setUser(next);
       setItems([]);
       setProductImages({});
@@ -182,9 +200,9 @@ export default function CartScreen() {
     });
   }, []);
 
-  // =====================================
-  // LOAD SHOPPING CART
-  // =====================================
+  // ====================================================
+  // LOAD CUSTOMER SHOPPING CART
+  // ====================================================
 
   useFocusEffect(
     useCallback(() => {
@@ -196,6 +214,8 @@ export default function CartScreen() {
         setProductImages({});
         setError("");
 
+        // Ensure the customer is authenticated.
+
         if (!authReady || !user) {
           if (active) {
             setLoading(false);
@@ -205,6 +225,8 @@ export default function CartScreen() {
         }
 
         try {
+          // Retrieve the customer's saved cart.
+
           const cart = await readCart(user.uid);
 
           if (
@@ -219,14 +241,14 @@ export default function CartScreen() {
 
           const ids = Array.from(
             new Set(
-              cart.map(item => item.productId)
+              cart.map((item) => item.productId)
             )
           );
 
           const images: Record<string, string> = {};
 
           await Promise.all(
-            ids.map(async productId => {
+            ids.map(async (productId) => {
               try {
                 const product = await getDoc(
                   doc(
@@ -255,6 +277,8 @@ export default function CartScreen() {
               }
             })
           );
+
+          // Update product images for the active user.
 
           if (
             active &&
@@ -285,9 +309,9 @@ export default function CartScreen() {
     }, [user, authReady])
   );
 
-  // =====================================
-  // UPDATE CART ITEMS
-  // =====================================
+  // ====================================================
+  // UPDATE SHOPPING CART ITEMS
+  // ====================================================
 
   async function updateItems(
     updated: CartItem[]
@@ -300,6 +324,8 @@ export default function CartScreen() {
     setError("");
 
     try {
+      // Save the updated cart to Firestore.
+
       await writeCart(
         user.uid,
         updated
@@ -317,9 +343,9 @@ export default function CartScreen() {
     }
   }
 
-  // =====================================
+  // ====================================================
   // OPEN DELIVERY CALENDAR
-  // =====================================
+  // ====================================================
 
   function placeDemoOrder() {
     if (
@@ -331,9 +357,9 @@ export default function CartScreen() {
     }
   }
 
-  // =====================================
-  // SUBMIT ORDER
-  // =====================================
+  // ====================================================
+  // SUBMIT SCHEDULED CUSTOMER ORDER
+  // ====================================================
 
   async function submitScheduledOrder(
     preferredDate: string
@@ -352,6 +378,8 @@ export default function CartScreen() {
     setError("");
 
     try {
+      // Verify the current authentication session.
+
       if (
         auth.currentUser?.uid !== uid
       ) {
@@ -377,9 +405,13 @@ export default function CartScreen() {
         []
       );
 
+      // Reset the local shopping cart state.
+
       setItems([]);
       setProductImages({});
       setShowDeliveryCalendar(false);
+
+      // Navigate to the customer orders screen.
 
       router.push(
         "/customer/order"
@@ -395,15 +427,15 @@ export default function CartScreen() {
     }
   }
 
-  // =====================================
-  // SCREEN
-  // =====================================
+  // ====================================================
+  // MAIN SCREEN INTERFACE
+  // ====================================================
 
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="dark-content" />
 
-      {/* HEADER */}
+      {/* Screen header and back navigation */}
 
       <View style={styles.header}>
         <Pressable
@@ -429,7 +461,7 @@ export default function CartScreen() {
         <View style={{ width: 36 }} />
       </View>
 
-      {/* DELIVERY CALENDAR */}
+      {/* Delivery date selection modal */}
 
       <DeliveryDateModal
         visible={showDeliveryCalendar}
@@ -442,11 +474,13 @@ export default function CartScreen() {
         onConfirm={submitScheduledOrder}
       />
 
-      {/* CONTENT */}
+      {/* Main shopping cart content */}
 
       <ScrollView
         contentContainerStyle={styles.content}
       >
+        {/* Shopping cart introduction */}
+
         <FadeUp delay={100}>
           <Text style={styles.eyebrow}>
             YOUR SELECTION
@@ -462,7 +496,7 @@ export default function CartScreen() {
           </Text>
         </FadeUp>
 
-        {/* LOADING OR EMPTY STATE */}
+        {/* Authentication and loading state */}
 
         {!authReady || loading ? (
           <ActivityIndicator
@@ -473,6 +507,8 @@ export default function CartScreen() {
           />
         ) : !user || items.length === 0 ? (
           <FadeUp delay={220}>
+            {/* Empty shopping cart or login required */}
+
             <View style={styles.emptyCard}>
               <View style={styles.iconCircle}>
                 <Ionicons
@@ -520,10 +556,10 @@ export default function CartScreen() {
           </FadeUp>
         ) : (
           <FadeUp delay={180}>
-            {/* CART ITEMS */}
+            {/* Shopping cart product list */}
 
             <View style={styles.itemsCard}>
-              {items.map(item => {
+              {items.map((item) => {
                 const imageUrl =
                   item.imageUrl ||
                   productImages[
@@ -536,10 +572,14 @@ export default function CartScreen() {
                     key={`${item.productId}:${item.color}`}
                     style={styles.itemRow}
                   >
+                    {/* Product image */}
+
                     <ProductPhoto
                       imageUrl={imageUrl}
                       name={item.name}
                     />
+
+                    {/* Product information */}
 
                     <View
                       style={{
@@ -556,10 +596,10 @@ export default function CartScreen() {
                         </Text>
                       )}
 
-                      {/* ITEM ACTIONS */}
+                      {/* Product quantity and removal controls */}
 
                       <View style={styles.itemActions}>
-                        {/* DECREASE */}
+                        {/* Decrease product quantity */}
 
                         <Pressable
                           disabled={
@@ -568,7 +608,7 @@ export default function CartScreen() {
                           }
                           onPress={() =>
                             updateItems(
-                              items.map(x =>
+                              items.map((x) =>
                                 x === item
                                   ? {
                                       ...x,
@@ -589,11 +629,13 @@ export default function CartScreen() {
                           />
                         </Pressable>
 
+                        {/* Current product quantity */}
+
                         <Text style={styles.quantity}>
                           {item.quantity}
                         </Text>
 
-                        {/* INCREASE */}
+                        {/* Increase product quantity */}
 
                         <Pressable
                           disabled={
@@ -603,7 +645,7 @@ export default function CartScreen() {
                           }
                           onPress={() =>
                             updateItems(
-                              items.map(x =>
+                              items.map((x) =>
                                 x === item
                                   ? {
                                       ...x,
@@ -624,14 +666,14 @@ export default function CartScreen() {
                           />
                         </Pressable>
 
-                        {/* REMOVE PRODUCT */}
+                        {/* Remove product from shopping cart */}
 
                         <Pressable
                           disabled={saving}
                           onPress={() =>
                             updateItems(
                               items.filter(
-                                x => x !== item
+                                (x) => x !== item
                               )
                             )
                           }
@@ -654,7 +696,7 @@ export default function CartScreen() {
               })}
             </View>
 
-            {/* INFORMATION */}
+            {/* Delivery and stock information */}
 
             <View style={styles.tipCard}>
               <Ionicons
@@ -672,7 +714,7 @@ export default function CartScreen() {
               </Text>
             </View>
 
-            {/* CHECKOUT */}
+            {/* Checkout and delivery request button */}
 
             <Pressable
               disabled={saving}
@@ -698,7 +740,7 @@ export default function CartScreen() {
               />
             </Pressable>
 
-            {/* CONTINUE SHOPPING */}
+            {/* Continue shopping navigation */}
 
             <Pressable
               style={styles.primaryButton}
@@ -715,7 +757,7 @@ export default function CartScreen() {
           </FadeUp>
         )}
 
-        {/* ERRORS */}
+        {/* Shopping cart error message */}
 
         {!!error && (
           <Text style={styles.error}>
@@ -727,15 +769,23 @@ export default function CartScreen() {
   );
 }
 
-// =====================================
-// STYLES
-// =====================================
+// ======================================================
+// SCREEN STYLESHEET
+// ======================================================
 
 const styles = StyleSheet.create({
+  // ====================================================
+  // MAIN SCREEN STYLES
+  // ====================================================
+
   screen: {
     flex: 1,
     backgroundColor: CREAM,
   },
+
+  // ====================================================
+  // HEADER AND BACK NAVIGATION STYLES
+  // ====================================================
 
   header: {
     height: 68,
@@ -759,6 +809,10 @@ const styles = StyleSheet.create({
     fontSize: 23,
     color: DARK,
   },
+
+  // ====================================================
+  // CONTENT AND INTRODUCTION STYLES
+  // ====================================================
 
   content: {
     paddingHorizontal: 22,
@@ -786,6 +840,10 @@ const styles = StyleSheet.create({
     color: MUTED,
     marginTop: 8,
   },
+
+  // ====================================================
+  // EMPTY CART AND LOGIN REQUIRED STYLES
+  // ====================================================
 
   emptyCard: {
     marginTop: 30,
@@ -824,6 +882,10 @@ const styles = StyleSheet.create({
     marginBottom: 27,
   },
 
+  // ====================================================
+  // PRIMARY BUTTON STYLES
+  // ====================================================
+
   primaryButton: {
     width: "100%",
     height: 49,
@@ -842,6 +904,10 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+  // ====================================================
+  // DELIVERY INFORMATION CARD STYLES
+  // ====================================================
+
   tipCard: {
     marginTop: 18,
     borderRadius: 13,
@@ -858,6 +924,10 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 18,
   },
+
+  // ====================================================
+  // SHOPPING CART PRODUCT LIST STYLES
+  // ====================================================
 
   itemsCard: {
     marginTop: 26,
@@ -876,6 +946,10 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
 
+  // ====================================================
+  // PRODUCT IMAGE STYLES
+  // ====================================================
+
   itemIcon: {
     width: 52,
     height: 52,
@@ -892,6 +966,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
 
+  // ====================================================
+  // PRODUCT INFORMATION STYLES
+  // ====================================================
+
   itemName: {
     fontSize: 14,
     fontWeight: "700",
@@ -903,6 +981,10 @@ const styles = StyleSheet.create({
     color: MUTED,
     marginTop: 5,
   },
+
+  // ====================================================
+  // PRODUCT QUANTITY AND ACTION STYLES
+  // ====================================================
 
   itemActions: {
     flexDirection: "row",
@@ -928,6 +1010,10 @@ const styles = StyleSheet.create({
     minWidth: 25,
     textAlign: "center",
   },
+
+  // ====================================================
+  // ERROR MESSAGE STYLES
+  // ====================================================
 
   error: {
     color: "#A43F3F",
