@@ -1,3 +1,4 @@
+// SILKMART - STAFF APPLICATION APPROVAL
 
 import React, {
   useEffect,
@@ -18,9 +19,11 @@ import {
   View,
 } from "react-native";
 
+// Icons and Firebase authentication.
 import { Ionicons } from "@expo/vector-icons";
 import { onAuthStateChanged } from "firebase/auth";
 
+// Firestore data access, live subscriptions, and batch writes.
 import {
   collection,
   doc,
@@ -34,6 +37,7 @@ import {
 import { auth, db } from "../../firebase/config";
 import { C, Heading, S } from "../../components/AdminUI";
 
+// Application filters, review actions, and stored application data.
 type ApprovalFilter =
   | "all"
   | "pending"
@@ -66,6 +70,7 @@ type StaffApplication = {
 type IconName =
   React.ComponentProps<typeof Ionicons>["name"];
 
+// Shared screen color palette.
 const GREEN = C.green;
 const DARK = C.dark;
 const MUTED = "#627C6E";
@@ -75,6 +80,7 @@ const RED = "#A43F3F";
 const AMBER = "#A57226";
 const SOFT = "#EAF2E8";
 
+// Convert and validate stored Firestore field values.
 function stringValue(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -94,6 +100,7 @@ function asTimestamp(value: unknown): Timestamp | null {
   return null;
 }
 
+// Normalize staff application records for display.
 function normalizeApplication(
   id: string,
   data: Record<string, unknown>
@@ -125,6 +132,7 @@ function normalizeApplication(
   };
 }
 
+// Format application timestamps for the interface.
 function formatDate(value: Timestamp | null): string {
   if (!value) return "Not recorded";
 
@@ -141,6 +149,7 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+// Restrict the review interface to authorized account roles.
 function canReview(role: string): boolean {
   return ["administrator", "admin", "staff"].includes(
     role.toLowerCase()
@@ -153,6 +162,7 @@ function statusColor(status: ApplicationStatus): string {
   return AMBER;
 }
 
+// Convert Firebase errors into readable messages.
 function getErrorMessage(error: unknown): string {
   const code =
     typeof error === "object" &&
@@ -177,6 +187,7 @@ function getErrorMessage(error: unknown): string {
     : "Unable to complete this request.";
 }
 
+// Reusable statistics card.
 function SummaryCard({
   icon,
   label,
@@ -211,6 +222,7 @@ function SummaryCard({
   );
 }
 
+// Reusable application detail row.
 function Detail({
   label,
   value,
@@ -228,7 +240,9 @@ function Detail({
   );
 }
 
+// Main staff approval screen.
 export default function StaffApproval() {
+  // Account access, application records, filters, and review state.
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [reviewerUid, setReviewerUid] = useState("");
   const [applications, setApplications] = useState<
@@ -264,6 +278,7 @@ export default function StaffApproval() {
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
 
+  // Track active authentication and review sessions.
   const authSession = useRef(0);
   const reviewSession = useRef(0);
   const mountedRef = useRef(false);
@@ -346,6 +361,7 @@ export default function StaffApproval() {
   // FIRESTORE REAL-TIME APPLICATIONS
   // =====================================
 
+  // Subscribe to staff applications after reviewer access is confirmed.
   useEffect(() => {
     if (!allowed || !reviewerUid) return;
 
@@ -533,6 +549,7 @@ export default function StaffApproval() {
   // STATISTICS
   // =====================================
 
+  // Calculate application counts for each status.
   const stats = useMemo(
     () => ({
       pending: applications.filter(
@@ -554,6 +571,7 @@ export default function StaffApproval() {
   // SEARCH AND FILTER
   // =====================================
 
+  // Apply the selected status filter and search text.
   const filteredApplications = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
@@ -580,6 +598,7 @@ export default function StaffApproval() {
   // VIEW APPLICATION
   // =====================================
 
+  // Open application details and retrieve the verification image.
   async function viewApplication(
     application: StaffApplication
   ) {
@@ -646,6 +665,7 @@ export default function StaffApproval() {
     }
   }
 
+  // Reset the selected application and review state.
   function closeDetails() {
     if (savingRef.current) return;
 
@@ -660,6 +680,7 @@ export default function StaffApproval() {
     setActionError("");
   }
 
+  // Prepare the selected approval or rejection action.
   function chooseAction(action: ReviewAction) {
     if (
       !selected ||
@@ -685,6 +706,7 @@ export default function StaffApproval() {
   // APPROVE / REJECT
   // =====================================
 
+  // Validate and save the reviewer decision.
   async function submitReview() {
     if (
       savingRef.current ||
@@ -889,8 +911,7 @@ export default function StaffApproval() {
   // =====================================
   // SCREEN
   // =====================================
-
-  return (
+    return (
     <>
       <ScrollView
         style={S.page}
@@ -1554,12 +1575,12 @@ export default function StaffApproval() {
     </>
   );
 }
-
 // =====================================
 // STYLES
 // =====================================
 
 const styles = StyleSheet.create({
+  // Account access and loading feedback.
   loading: {
     marginVertical: 24,
   },
@@ -1595,6 +1616,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
 
+  // Staff application summary cards.
   summaryGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1646,6 +1668,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
 
+  // Application list, search, and filter controls.
   panelHeading: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -1747,6 +1770,7 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
 
+  // Individual staff application cards.
   applicationCard: {
     paddingVertical: 19,
     borderTopWidth: 1,
@@ -1828,6 +1852,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+  // Security notice.
   securityCard: {
     backgroundColor: SOFT,
     borderRadius: 13,
@@ -1845,6 +1870,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
 
+  // Application review modal layout.
   backdrop: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.55)",
@@ -1917,6 +1943,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
 
+  // Applicant details and verification document.
   detailRow: {
     marginBottom: 14,
   },
@@ -1965,6 +1992,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#F2F5EF",
   },
 
+  // Rejection details and privacy notice.
   rejectionBox: {
     backgroundColor: "#FBEAEA",
     borderRadius: 11,
@@ -2001,6 +2029,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
 
+  // Review actions and confirmation controls.
   actionArea: {
     marginTop: 22,
   },
@@ -2141,6 +2170,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+  // Modal footer and close action.
   modalFooter: {
     padding: 15,
     borderTopWidth: 1,

@@ -1,3 +1,4 @@
+// SILKMART - ADMIN / STAFF NAVIGATION LAYOUT
 
 import React, {
   useEffect,
@@ -16,6 +17,7 @@ import {
   View,
 } from "react-native";
 
+// Icons and Expo Router navigation utilities.
 import { Ionicons } from "@expo/vector-icons";
 
 import {
@@ -25,6 +27,7 @@ import {
   type Href,
 } from "expo-router";
 
+// Firebase authentication and live account profile listeners.
 import {
   onAuthStateChanged,
   type User,
@@ -38,6 +41,7 @@ import {
 import { auth, db } from "../../firebase/config";
 import { C } from "../../components/AdminUI";
 
+// Shared unread notification counter.
 import {
   useNotificationCounts,
 } from "../../lib/useNotificationCounts";
@@ -98,6 +102,7 @@ const pages: MenuPage[] = [
 // HELPERS
 // =====================================
 
+// Convert supported account roles into their canonical values.
 function normalizeRole(value: unknown): Role {
   const role = String(value ?? "")
     .trim()
@@ -117,6 +122,7 @@ function normalizeRole(value: unknown): Role {
   return null;
 }
 
+// Resolve the avatar initial from the profile or account fallback.
 function getInitial(
   fullName: string,
   user: User | null
@@ -142,6 +148,7 @@ function getInitial(
 // =====================================
 
 export default function AdminStaffLayout() {
+  // Router controls and the currently active route.
   const router = useRouter();
   const pathname = usePathname();
 
@@ -164,6 +171,7 @@ export default function AdminStaffLayout() {
   const [ready, setReady] =
     useState(false);
 
+  // Total unread notifications for administrative and staff accounts.
   const { totalUnread } =
     useNotificationCounts("staff");
 
@@ -189,6 +197,7 @@ export default function AdminStaffLayout() {
     let stopProfileListener:
       (() => void) | undefined;
 
+    // Subscribe to authentication changes and replace the previous profile listener.
     const unsubscribe = onAuthStateChanged(
       auth,
       nextUser => {
@@ -255,6 +264,7 @@ export default function AdminStaffLayout() {
       }
     );
 
+    // Release both listeners when the layout unmounts.
     return () => {
       active = false;
       stopProfileListener?.();
@@ -274,6 +284,7 @@ export default function AdminStaffLayout() {
   // ROUTE PROTECTION
   // =====================================
 
+  // Wait until account verification finishes before redirecting.
   useEffect(() => {
     if (!ready) return;
 
@@ -291,6 +302,7 @@ export default function AdminStaffLayout() {
   // MENU ANIMATION
   // =====================================
 
+  // Animate menu opacity and vertical position together.
   useEffect(() => {
     const animation = Animated.parallel([
       Animated.timing(menuOpacity, {
@@ -321,6 +333,7 @@ export default function AdminStaffLayout() {
   // NAVIGATION
   // =====================================
 
+  // Close the navigation menu before opening the selected page.
   function navigate(path: Href) {
     setMenuOpen(false);
     router.push(path);
@@ -339,6 +352,7 @@ export default function AdminStaffLayout() {
   // LOADING / ACCESS CHECK
   // =====================================
 
+  // Keep protected content hidden while access is being checked.
   if (
     !ready ||
     !user ||
@@ -363,8 +377,7 @@ export default function AdminStaffLayout() {
   // =====================================
   // MAIN LAYOUT
   // =====================================
-
-  return (
+    return (
     <View style={styles.screen}>
       {/* HEADER */}
 
@@ -416,6 +429,7 @@ export default function AdminStaffLayout() {
               size={22}
             />
 
+            {/* UNREAD NOTIFICATION COUNT */}
             {totalUnread > 0 && (
               <View style={styles.notificationBadge}>
                 <Text
@@ -518,6 +532,7 @@ export default function AdminStaffLayout() {
                 ADMIN/STAFF · MENU
               </Text>
 
+              {/* NAVIGATION LINKS AND ACTIVE PAGE INDICATOR */}
               {pages.map(page => {
                 const activePage =
                   pathname === page.path ||
@@ -572,12 +587,12 @@ export default function AdminStaffLayout() {
     </View>
   );
 }
-
 // =====================================
 // STYLES
 // =====================================
 
 const styles = StyleSheet.create({
+  // Main screen and access verification states.
   screen: {
     flex: 1,
     backgroundColor: C.cream,
@@ -611,6 +626,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
 
+  // Application branding and logo.
   brand: {
     flexDirection: "row",
     alignItems: "center",
@@ -645,6 +661,7 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
 
+  // Header action controls.
   headerRight: {
     flexDirection: "row",
     alignItems: "center",
@@ -741,6 +758,7 @@ const styles = StyleSheet.create({
     },
   },
 
+  // Navigation menu typography and item states.
   menuCaption: {
     color: C.muted,
     fontSize: 10,
